@@ -1,0 +1,3012 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#8fce5c" />
+<title>Звукоград — Звук [Р]</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    font-family: 'Trebuchet MS', 'Comic Sans MS', system-ui, sans-serif;
+    background: #8fce5c; overscroll-behavior: none;
+    user-select: none; -webkit-user-select: none;
+    touch-action: none;
+  }
+  #game { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  #game:active { cursor: grabbing; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 10px; padding: 16px 32px;
+    border: none; border-radius: 999px;
+    font-family: inherit; font-size: 22px; font-weight: bold;
+    cursor: pointer; text-decoration: none;
+    transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
+    user-select: none;
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn-primary { background: linear-gradient(135deg, #4aff4a 0%, #2a9e2a 100%); color: #fff; box-shadow: 0 6px 0 #1a6a1a, 0 10px 20px rgba(0,0,0,0.25); text-shadow: 0 2px 3px rgba(0,0,0,0.3); }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-secondary { background: linear-gradient(135deg, #ffe880 0%, #ffb13d 100%); color: #5a3a00; box-shadow: 0 6px 0 #c98000, 0 10px 20px rgba(0,0,0,0.25); }
+  .btn-secondary:hover { filter: brightness(1.08); }
+  .btn-danger { background: linear-gradient(135deg, #ff8a8a 0%, #d94a4a 100%); color: #fff; box-shadow: 0 6px 0 #a82a2a, 0 10px 20px rgba(0,0,0,0.25); }
+  .btn-small { font-size: 16px; padding: 10px 20px; }
+  .btn-block { display: flex; width: 100%; }
+
+  #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(180deg, #a8d8f0 0%, #d9f1ff 60%, #f0e8c0 100%); z-index: 300; transition: opacity 0.7s; }
+  #loading h1 { color: #2a4a2a; font-size: clamp(32px, 7vw, 64px); text-shadow: 0 3px 0 rgba(255,255,255,0.7); }
+  #loading p { color: #4a6a4a; font-size: 18px; margin-top: 10px; }
+  #loading .spinner { width: 56px; height: 56px; margin-top: 24px; border: 5px solid rgba(42,74,42,0.2); border-top-color: #2a4a2a; border-radius: 50%; animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  #menu { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: linear-gradient(180deg, rgba(168,216,240,0.96) 0%, rgba(217,241,255,0.94) 40%, rgba(240,232,192,0.96) 100%); z-index: 250; overflow: hidden; }
+  #menu.show { display: flex; }
+  #menu::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 15% 20%, rgba(255,255,255,0.5) 0, transparent 30%), radial-gradient(circle at 85% 80%, rgba(255,255,255,0.4) 0, transparent 25%); pointer-events: none; }
+  .menu-bubbles { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .menu-bubble { position: absolute; border-radius: 50%; background: radial-gradient(circle at 35% 35%, rgba(255,255,255,0.9), rgba(255,255,255,0.1) 70%); animation: floatUp 12s infinite ease-in; opacity: 0.7; }
+  @keyframes floatUp { 0% { transform: translateY(100vh) scale(0.6); opacity: 0; } 15% { opacity: 0.75; } 90% { opacity: 0.2; } 100% { transform: translateY(-20vh) scale(1.1); opacity: 0; } }
+  .menu-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 20px; max-width: 480px; width: 100%; }
+  .menu-logo { font-size: clamp(52px, 12vw, 96px); font-weight: 900; color: #ffd93d; text-shadow: 0 3px 0 #c98000, 0 6px 0 #8a5a00, 0 8px 20px rgba(0,0,0,0.35), -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff, 2px 2px 0 #fff; letter-spacing: 2px; text-align: center; animation: logoBounce 3s ease-in-out infinite; }
+  @keyframes logoBounce { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-8px) rotate(1deg); } }
+  .menu-subtitle { font-size: 20px; color: #4a6a4a; margin-bottom: 8px; background: rgba(255,255,255,0.7); padding: 6px 18px; border-radius: 999px; font-weight: bold; }
+  .menu-btn { width: 100%; max-width: 360px; font-size: 26px; padding: 20px 32px; }
+  .menu-sound-btn { background: linear-gradient(135deg, #b28dff 0%, #7a5aff 100%); color: #fff; box-shadow: 0 6px 0 #4a2aa0, 0 10px 20px rgba(0,0,0,0.25); }
+  .menu-progress-hint { font-size: 15px; color: #5a3a00; font-weight: bold; background: rgba(255,232,128,0.85); padding: 8px 18px; border-radius: 999px; text-align: center; }
+
+  #hud { position: fixed; top: 12px; left: 12px; padding: 10px 14px; background: rgba(255,255,255,0.88); border: 3px solid #fff; border-radius: 16px; box-shadow: 0 4px 14px rgba(0,0,0,0.15); pointer-events: none; backdrop-filter: blur(6px); z-index: 10; max-width: 240px; transition: opacity 0.3s; }
+  #hud.hidden { opacity: 0; pointer-events: none; }
+  #hud-title { display: flex; align-items: center; gap: 6px; color: #2a4a2a; font-size: 16px; font-weight: bold; margin-bottom: 6px; }
+  #hud-shards { display: flex; gap: 4px; margin-bottom: 8px; }
+  .shard-slot { font-size: 20px; line-height: 1; filter: grayscale(1) opacity(0.35); transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .shard-slot.filled { filter: none; transform: scale(1.1); animation: shardPop 0.5s ease; }
+  @keyframes shardPop { 0% { transform: scale(0.4); } 60% { transform: scale(1.35); } 100% { transform: scale(1.1); } }
+  .hud-counters { display: flex; gap: 4px; flex-wrap: wrap; }
+  .hud-pill { display: inline-flex; align-items: center; gap: 3px; padding: 4px 8px; background: #fff; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 12px; font-weight: bold; color: #2a4a2a; transition: transform 0.2s; }
+  .hud-pill.bounce { animation: pillBounce 0.5s ease; }
+  @keyframes pillBounce { 0% { transform: scale(1); } 40% { transform: scale(1.4); background: #ffe880; } 100% { transform: scale(1); } }
+  #hud-quest { margin-top: 8px; padding-top: 6px; border-top: 2px dashed rgba(0,0,0,0.1); color: #3a6a3a; font-size: 12px; line-height: 1.3; max-width: 200px; }
+  #hud-quest:empty { display: none; }
+  #hud-speech { margin-top: 6px; padding: 6px 8px; background: #fff3d4; border-radius: 8px; color: #c85a00; font-size: 12px; font-weight: bold; line-height: 1.35; display: none; }
+  #hud-speech.show { display: block; }
+  #hud-speech .check { color: #4a9e3a; }
+  #hud-speech .empty { color: #c8a800; }
+
+  #settings-btn { position: fixed; top: 12px; right: 12px; width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,0.92); border: 3px solid #fff; box-shadow: 0 4px 14px rgba(0,0,0,0.15); cursor: pointer; font-size: 22px; z-index: 15; font-family: inherit; display: flex; align-items: center; justify-content: center; transition: transform 0.15s; }
+  #settings-btn:hover { transform: rotate(45deg) scale(1.08); }
+  #settings-btn:active { transform: scale(0.92); }
+  #settings-btn.hidden { display: none; }
+
+  #hint { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); padding: 6px 14px; background: rgba(0,0,0,0.42); color: #fff; font-size: 12px; border-radius: 999px; pointer-events: none; transition: opacity 1s; z-index: 8; white-space: nowrap; }
+  #hint.fade { opacity: 0; }
+  @media (pointer: coarse) { #hint { display: none; } }
+
+  #prompt { position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%) translateY(8px); display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: rgba(255,255,255,0.96); border: 3px solid #ffd93d; border-radius: 999px; box-shadow: 0 4px 16px rgba(0,0,0,0.22); font-size: 15px; color: #2a2a2a; pointer-events: none; z-index: 30; opacity: 0; transition: opacity 0.2s, transform 0.2s; font-weight: bold; max-width: 90vw; }
+  #prompt.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #prompt .key { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; padding: 0 7px; background: #ffd93d; color: #2a2a2a; border-radius: 6px; font-weight: bold; font-size: 13px; box-shadow: 0 2px 0 #c9a800; }
+  @media (pointer: coarse) { #prompt .key { display: none; } }
+
+  #interact-btn { position: fixed; right: 20px; bottom: 100px; width: 92px; height: 92px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #ffe880, #ffb13d); border: 5px solid #ffffff; box-shadow: 0 6px 24px rgba(0,0,0,0.35); color: #5a3a00; font-weight: bold; font-size: 15px; cursor: pointer; z-index: 40; display: none; transition: transform 0.15s; font-family: inherit; }
+  #interact-btn.show { display: block; }
+  #interact-btn:active { transform: scale(0.92); }
+
+  #joystick { position: fixed; width: 120px; height: 120px; border-radius: 50%; background: rgba(255,255,255,0.22); border: 3px solid rgba(255,255,255,0.75); transform: translate(-50%, -50%); pointer-events: none; z-index: 35; display: none; }
+  #joystick.show { display: block; }
+  #joystick-knob { position: absolute; width: 54px; height: 54px; border-radius: 50%; background: rgba(255,255,255,0.92); box-shadow: 0 4px 12px rgba(0,0,0,0.25); left: 50%; top: 50%; transform: translate(-50%, -50%); }
+
+  #notification { position: fixed; top: 76px; left: 50%; transform: translateX(-50%) translateY(-16px); padding: 12px 22px; background: rgba(255,255,255,0.97); border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.22); font-size: 16px; color: #2a4a2a; font-weight: bold; opacity: 0; transition: opacity 0.3s, transform 0.3s; pointer-events: none; z-index: 100; border: 3px solid #ffd93d; max-width: 80vw; text-align: center; }
+  #notification.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .reward-float { position: fixed; pointer-events: none; z-index: 220; transition: all 0.7s cubic-bezier(0.34, 1.56, 0.64, 1); text-align: center; }
+  .reward-float .reward-icon { font-size: 56px; filter: drop-shadow(0 0 12px rgba(255,217,61,0.9)); line-height: 1; }
+  .reward-float .reward-text { font-size: 26px; font-weight: bold; color: #ffd93d; text-shadow: 0 2px 6px rgba(0,0,0,0.5); margin-top: 2px; }
+
+  #dialog-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.35); backdrop-filter: blur(3px); z-index: 149; display: none; }
+  #dialog-backdrop.show { display: block; }
+  #dialog-overlay { position: fixed; inset: 0; display: none; align-items: flex-end; justify-content: center; padding: 16px; z-index: 150; pointer-events: none; }
+  #dialog-overlay.show { display: flex; }
+  #dialog-box { background: linear-gradient(180deg, #fff 0%, #f0f8ff 100%); border: 5px solid #ffd93d; border-radius: 24px; padding: 16px 24px 16px 20px; max-width: 680px; width: 100%; box-shadow: 0 12px 40px rgba(0,0,0,0.4); position: relative; z-index: 151; margin-bottom: 60px; animation: dialogIn 0.3s ease; pointer-events: auto; display: flex; gap: 16px; align-items: flex-start; }
+  @keyframes dialogIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  #dialog-avatar { width: 64px; height: 64px; min-width: 64px; border-radius: 16px; background: linear-gradient(135deg, #a8d8ff 0%, #7ab8e8 100%); display: flex; align-items: center; justify-content: center; font-size: 42px; box-shadow: inset 0 -3px 0 rgba(0,0,0,0.1), 0 2px 8px rgba(0,0,0,0.15); }
+  #dialog-content { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  #dialog-name { color: #4a7ac0; font-size: 17px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
+  #dialog-progress { color: #a8a8a8; font-size: 12px; font-weight: normal; }
+  #dialog-text { color: #2a2a2a; font-size: 17px; line-height: 1.45; min-height: 44px; }
+  #dialog-next { background: #ffd93d; color: #5a3a00; border: none; border-radius: 999px; padding: 10px 24px; font-size: 16px; font-weight: bold; cursor: pointer; font-family: inherit; box-shadow: 0 4px 0 #c9a800; align-self: flex-end; margin-top: 6px; }
+  #dialog-next:active { transform: translateY(2px); box-shadow: 0 2px 0 #c9a800; }
+  @media (max-width: 600px) { #dialog-box { padding: 12px 14px; margin-bottom: 30px; gap: 10px; } #dialog-avatar { width: 46px; height: 46px; min-width: 46px; font-size: 30px; } #dialog-name { font-size: 14px; } #dialog-text { font-size: 14px; min-height: 36px; } #dialog-next { font-size: 14px; padding: 8px 18px; } }
+
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 260; animation: modalFade 0.25s ease; }
+  .modal-overlay.show { display: flex; }
+  @keyframes modalFade { from { opacity: 0; } to { opacity: 1; } }
+  .modal-panel { background: linear-gradient(180deg, #fff 0%, #f0f8ff 100%); border: 6px solid #ffd93d; border-radius: 26px; padding: 26px 30px; max-width: 480px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.55); position: relative; animation: panelPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); max-height: 92vh; overflow-y: auto; }
+  @keyframes panelPop { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal-title { color: #4a7ac0; font-size: 24px; font-weight: bold; text-align: center; margin-bottom: 18px; }
+  .modal-close { position: absolute; top: 12px; right: 14px; width: 34px; height: 34px; border-radius: 50%; background: #f0f0f0; border: none; cursor: pointer; font-size: 18px; font-weight: bold; color: #6a6a6a; display: flex; align-items: center; justify-content: center; font-family: inherit; }
+  .modal-close:hover { background: #ffd93d; color: #5a3a00; }
+
+  .settings-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 4px; border-bottom: 2px dashed rgba(0,0,0,0.08); }
+  .settings-row:last-child { border-bottom: none; }
+  .settings-label { font-size: 17px; color: #2a4a2a; font-weight: bold; display: flex; align-items: center; gap: 8px; }
+  .settings-slider { -webkit-appearance: none; width: 160px; height: 12px; background: linear-gradient(90deg, #4a9ee0, #ffd93d); border-radius: 999px; outline: none; cursor: pointer; }
+  .settings-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 4px solid #ffd93d; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.25); }
+  .settings-slider::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 4px solid #ffd93d; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.25); }
+  .settings-toggle { display: flex; gap: 4px; }
+  .toggle-btn { padding: 6px 12px; border-radius: 10px; border: 2px solid #ccc; background: #fff; cursor: pointer; font-family: inherit; font-size: 14px; font-weight: bold; color: #5a5a5a; transition: all 0.15s; }
+  .toggle-btn.active { background: #4a9ee0; border-color: #4a9ee0; color: #fff; }
+  .settings-footer { margin-top: 20px; display: flex; gap: 10px; }
+  .settings-footer .btn { flex: 1; font-size: 16px; padding: 12px 16px; }
+
+  .victory-crown { font-size: 100px; line-height: 1; margin-bottom: 8px; animation: crownBounce 2s ease-in-out infinite; filter: drop-shadow(0 6px 14px rgba(255,180,0,0.6)); text-align: center; }
+  @keyframes crownBounce { 0%,100% { transform: translateY(0) rotate(-5deg) scale(1); } 50% { transform: translateY(-10px) rotate(5deg) scale(1.05); } }
+  .victory-title { color: #8a5a00; font-size: 30px; font-weight: 900; margin-bottom: 6px; text-shadow: 0 2px 0 rgba(255,255,255,0.7); text-align: center; }
+  .victory-subtitle { color: #a87a20; font-size: 17px; margin-bottom: 20px; font-weight: bold; text-align: center; }
+  .victory-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 22px; }
+  .victory-stat { background: rgba(255,255,255,0.7); border-radius: 14px; padding: 14px 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; border: 3px solid #fff; }
+  .victory-stat-icon { font-size: 32px; }
+  .victory-stat-value { font-size: 26px; font-weight: 900; color: #5a3a00; }
+  .victory-stat-label { font-size: 12px; color: #8a6a20; text-transform: uppercase; letter-spacing: 0.5px; font-weight: bold; }
+  .victory-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+  .victory-buttons .btn { flex: 1; min-width: 140px; font-size: 16px; padding: 14px 18px; }
+
+  #speech-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; z-index: 160; padding: 16px; overflow-y: auto; }
+  #speech-overlay.show { display: flex; }
+  #speech-panel { background: linear-gradient(180deg, #fff 0%, #f0f8ff 100%); border: 6px solid #ffd93d; border-radius: 28px; padding: 20px 26px; max-width: 820px; width: 100%; max-height: 92vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.55); position: relative; animation: panelPop 0.3s ease; }
+  .speech-title { color: #4a7ac0; font-size: 22px; font-weight: bold; text-align: center; margin-bottom: 6px; padding-right: 40px; }
+  .speech-progress { position: absolute; top: 18px; right: 22px; color: #8a8a8a; font-size: 14px; font-weight: bold; background: #f0f0f0; padding: 4px 10px; border-radius: 999px; }
+  .speech-instruction { font-size: 18px; color: #2a2a2a; text-align: center; margin-bottom: 20px; line-height: 1.4; }
+  .speech-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+  .speech-card { background: linear-gradient(180deg, #fff 0%, #e8f0ff 100%); border: 4px solid #4a9ee0; border-radius: 18px; padding: 14px; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; display: flex; flex-direction: column; align-items: center; font-family: inherit; }
+  .speech-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(74,158,224,0.4); }
+  .speech-card.correct { border-color: #4aff4a; background: linear-gradient(180deg, #e8ffe8 0%, #c8f0c8 100%); transform: scale(1.04); }
+  .speech-card.wrong { border-color: #ff4a4a; animation: shake 0.4s; }
+  .speech-card.hint { border-color: #ffd93d; animation: pulse 0.8s infinite alternate; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+  @keyframes pulse { from { box-shadow: 0 0 0 rgba(255,217,61,0); } to { box-shadow: 0 0 30px rgba(255,217,61,0.9); } }
+  .speech-emoji { font-size: 64px; line-height: 1; margin-bottom: 6px; }
+  .speech-word { font-size: 18px; color: #2a4a2a; font-weight: bold; }
+  .speech-hint-btn { display: block; margin: 0 auto; background: #ffd93d; color: #5a3a00; border: none; border-radius: 999px; padding: 10px 22px; font-size: 15px; font-weight: bold; cursor: pointer; font-family: inherit; box-shadow: 0 3px 0 #c9a800; transition: transform 0.1s; }
+  .speech-hint-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #c9a800; }
+  .position-row { display: flex; gap: 10px; justify-content: center; margin-bottom: 16px; }
+  .position-btn { flex: 1; max-width: 180px; background: linear-gradient(180deg, #fff 0%, #e8f0ff 100%); border: 4px solid #4a9ee0; border-radius: 18px; padding: 16px 10px; cursor: pointer; font-family: inherit; transition: transform 0.15s, box-shadow 0.15s; }
+  .position-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(74,158,224,0.4); }
+  .position-btn.correct { border-color: #4aff4a; background: linear-gradient(180deg, #e8ffe8 0%, #c8f0c8 100%); }
+  .position-btn.wrong { border-color: #ff4a4a; animation: shake 0.4s; }
+  .position-icon { font-size: 40px; margin-bottom: 6px; }
+  .position-label { font-size: 16px; font-weight: bold; color: #2a4a2a; }
+  .sound-word { font-size: 48px; font-weight: bold; text-align: center; color: #2a4a2a; margin-bottom: 20px; letter-spacing: 3px; }
+  .sound-word .r-sound { color: #ff3a3a; text-decoration: underline; text-decoration-thickness: 4px; }
+  .sentence-options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+  .sentence-btn { background: linear-gradient(180deg, #fff 0%, #e8f0ff 100%); border: 4px solid #4a9ee0; border-radius: 16px; padding: 14px 18px; cursor: pointer; font-family: inherit; font-size: 17px; color: #2a4a2a; text-align: left; transition: transform 0.15s, box-shadow 0.15s; }
+  .sentence-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(74,158,224,0.4); }
+  .sentence-btn.correct { border-color: #4aff4a; background: linear-gradient(180deg, #e8ffe8 0%, #c8f0c8 100%); }
+  .sentence-btn.wrong { border-color: #ff4a4a; animation: shake 0.4s; }
+
+  @media (max-width: 600px) {
+    #hud { max-width: 180px; padding: 8px 10px; top: 8px; left: 8px; }
+    #hud-title { font-size: 13px; margin-bottom: 4px; }
+    .shard-slot { font-size: 16px; }
+    .hud-pill { font-size: 10px; padding: 3px 6px; }
+    #hud-quest { font-size: 10px; max-width: 160px; }
+    #settings-btn { width: 40px; height: 40px; font-size: 18px; top: 8px; right: 8px; }
+    .modal-title { font-size: 20px; }
+    .settings-label { font-size: 14px; }
+    .settings-slider { width: 120px; height: 10px; }
+    .victory-title { font-size: 24px; }
+    .victory-crown { font-size: 72px; }
+    .victory-stat-value { font-size: 22px; }
+    .menu-logo { font-size: 60px; }
+    .speech-title { font-size: 18px; }
+    .speech-instruction { font-size: 15px; }
+    .speech-emoji { font-size: 48px; }
+    .speech-word { font-size: 15px; }
+    .sound-word { font-size: 36px; }
+  }
+</style>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
+</head>
+<body>
+
+<canvas id="game"></canvas>
+
+<div id="loading">
+  <h1>Звукоград</h1>
+  <p>Загружаем волшебную поляну…</p>
+  <div class="spinner"></div>
+</div>
+
+<div id="menu">
+  <div class="menu-bubbles" id="menu-bubbles"></div>
+  <div class="menu-inner">
+    <div class="menu-logo">Звукоград</div>
+    <div class="menu-subtitle">Путешествие за звуком [Р]</div>
+    <button class="btn btn-primary menu-btn" id="btn-menu-play">▶ Играть</button>
+    <button class="btn btn-secondary menu-btn" id="btn-menu-continue" style="display:none;">🎒 Продолжить</button>
+    <div class="menu-progress-hint" id="menu-progress-hint" style="display:none;"></div>
+    <button class="btn menu-sound-btn btn-small" id="btn-menu-settings">⚙ Настройки</button>
+  </div>
+</div>
+
+<div id="hud" class="hidden">
+  <div id="hud-title">🌟 Звукоград</div>
+  <div id="hud-shards">
+    <span class="shard-slot" data-shard="0">💎</span>
+    <span class="shard-slot" data-shard="1">💎</span>
+    <span class="shard-slot" data-shard="2">💎</span>
+    <span class="shard-slot" data-shard="3">💎</span>
+  </div>
+  <div class="hud-counters">
+    <span class="hud-pill" id="hud-stars" data-reward="star">⭐ 0</span>
+    <span class="hud-pill" id="hud-coins" data-reward="coin">🪙 0</span>
+    <span class="hud-pill" id="hud-done" data-reward="done">✅ 0/4</span>
+  </div>
+  <div id="hud-quest"></div>
+  <div id="hud-speech"></div>
+</div>
+
+<button id="settings-btn" class="hidden" type="button" title="Настройки">⚙</button>
+<div id="hint">WASD/стрелки — идти · мышь — камера · E — действие</div>
+<div id="prompt"><span class="key">E</span><span class="text"></span></div>
+<div id="joystick"><div id="joystick-knob"></div></div>
+<button id="interact-btn" type="button">Действие</button>
+<div id="notification"></div>
+
+<div id="dialog-backdrop"></div>
+<div id="dialog-overlay">
+  <div id="dialog-box">
+    <div id="dialog-avatar">🦉</div>
+    <div id="dialog-content">
+      <div id="dialog-name"><span id="dialog-name-text"></span><span id="dialog-progress"></span></div>
+      <div id="dialog-text"></div>
+      <button id="dialog-next" type="button">Далее ▶</button>
+    </div>
+  </div>
+</div>
+
+<div id="settings-overlay" class="modal-overlay">
+  <div class="modal-panel">
+    <button class="modal-close" id="settings-close" type="button">✕</button>
+    <div class="modal-title">⚙ Настройки</div>
+    <div class="settings-row">
+      <div class="settings-label">🔊 Звуки</div>
+      <input type="range" class="settings-slider" id="set-sfx" min="0" max="100" value="80" />
+    </div>
+    <div class="settings-row">
+      <div class="settings-label">🎵 Музыка</div>
+      <input type="range" class="settings-slider" id="set-music" min="0" max="100" value="60" />
+    </div>
+    <div class="settings-row">
+      <div class="settings-label">🔤 Шрифт</div>
+      <div class="settings-toggle">
+        <button class="toggle-btn" data-font="small">А</button>
+        <button class="toggle-btn active" data-font="normal">А</button>
+        <button class="toggle-btn" data-font="large" style="font-size:18px;">А</button>
+      </div>
+    </div>
+    <div class="settings-row">
+      <div class="settings-label">🔄 Прогресс</div>
+      <button class="btn btn-danger btn-small" id="settings-reset" type="button">Начать заново</button>
+    </div>
+    <div class="settings-footer">
+      <button class="btn btn-primary" id="settings-back" type="button">Готово</button>
+    </div>
+  </div>
+</div>
+
+<div id="continue-overlay" class="modal-overlay">
+  <div class="modal-panel">
+    <div class="modal-title">🌟 С возвращением!</div>
+    <div id="continue-stats" style="margin-bottom: 18px;"></div>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <button class="btn btn-primary btn-block" id="btn-continue" type="button">▶ Продолжить</button>
+      <button class="btn btn-secondary btn-block" id="btn-new" type="button">🔄 Начать заново</button>
+    </div>
+  </div>
+</div>
+
+<div id="victory-overlay" class="modal-overlay">
+  <div class="modal-panel" style="background: linear-gradient(180deg, #fff8e0 0%, #ffe8a0 100%); max-width: 560px; padding: 32px 28px;">
+    <div class="victory-crown">👑</div>
+    <div class="victory-title">Победа!</div>
+    <div class="victory-subtitle">Звукоград спасён, Кристалл сияет!</div>
+    <div class="victory-stats" id="victory-stats"></div>
+    <div class="victory-buttons">
+      <button class="btn btn-primary" id="btn-victory-replay" type="button">🔄 Заново</button>
+      <button class="btn btn-secondary" id="btn-victory-menu" type="button">🏠 В меню</button>
+    </div>
+  </div>
+</div>
+
+<div id="speech-overlay"><div id="speech-panel"></div></div>
+
+<script type="module">
+import * as THREE from 'three';
+
+/* =====================================================================
+   ЛОГОПЕДИЧЕСКИЕ ДАННЫЕ
+   ===================================================================== */
+const WORDS_R = {
+  beginning: [
+    { word: 'Рак', emoji: '🦀' }, { word: 'рот', emoji: '👄' }, { word: 'роза', emoji: '🌹' },
+    { word: 'рысь', emoji: '🐆' }, { word: 'рыба', emoji: '🐟' }, { word: 'радуга', emoji: '🌈' },
+    { word: 'трава', emoji: '🌱' }, { word: 'дрова', emoji: '🪵' }, { word: 'грач', emoji: '🐦' },
+    { word: 'крабы', emoji: '🦀' }, { word: 'врач', emoji: '👨‍⚕️' }, { word: 'груша', emoji: '🍐' },
+    { word: 'кружка', emoji: '☕' }, { word: 'грузовик', emoji: '🚚' }, { word: 'крыжовник', emoji: '🫐' },
+    { word: 'продукты', emoji: '🛒' }, { word: 'фрукты', emoji: '🍎' }, { word: 'трактор', emoji: '🚜' },
+    { word: 'трубка', emoji: '📞' }, { word: 'дрозд', emoji: '🐦' },
+  ],
+  middle: [
+    { word: 'тетрадь', emoji: '📓' }, { word: 'ватрушка', emoji: '🥯' }, { word: 'петрушка', emoji: '🌿' },
+    { word: 'ведро', emoji: '🪣' }, { word: 'зебра', emoji: '🦓' }, { word: 'брови', emoji: '🤨' },
+    { word: 'бобры', emoji: '🦫' }, { word: 'виноград', emoji: '🍇' }, { word: 'кровать', emoji: '🛏️' },
+    { word: 'микрофон', emoji: '🎤' }, { word: 'сокровище', emoji: '💎' }, { word: 'гора', emoji: '⛰️' },
+    { word: 'перо', emoji: '🪶' }, { word: 'горох', emoji: '🫛' }, { word: 'пирог', emoji: '🥧' },
+    { word: 'шары', emoji: '🎈' }, { word: 'топоры', emoji: '🪓' }, { word: 'Баран', emoji: '🐏' },
+    { word: 'жираф', emoji: '🦒' }, { word: 'ворона', emoji: '🐦‍⬛' }, { word: 'корова', emoji: '🐄' },
+    { word: 'сорока', emoji: '🐦' }, { word: 'макароны', emoji: '🍝' }, { word: 'комары', emoji: '🦟' },
+    { word: 'сыры', emoji: '🧀' }, { word: 'кенгуру', emoji: '🦘' }, { word: 'картошка', emoji: '🥔' },
+  ],
+  end: [
+    { word: 'шар', emoji: '🎈' }, { word: 'сыр', emoji: '🧀' }, { word: 'топор', emoji: '🪓' },
+    { word: 'забор', emoji: '🚧' }, { word: 'комар', emoji: '🦟' }, { word: 'помидор', emoji: '🍅' },
+  ],
+};
+
+const DISTRACTOR_WORDS = [
+  { word: 'кот', emoji: '🐱' }, { word: 'дом', emoji: '🏠' }, { word: 'мяч', emoji: '⚽' },
+  { word: 'ёж', emoji: '🦔' }, { word: 'лиса', emoji: '🦊' }, { word: 'волк', emoji: '🐺' },
+  { word: 'медведь', emoji: '🐻' }, { word: 'заяц', emoji: '🐰' }, { word: 'собака', emoji: '🐕' },
+  { word: 'мышь', emoji: '🐭' }, { word: 'кукла', emoji: '🎎' }, { word: 'машина', emoji: '🚗' },
+  { word: 'книга', emoji: '📚' }, { word: 'стол', emoji: '🪑' }, { word: 'цветок', emoji: '🌸' },
+  { word: 'лягушка', emoji: '🐸' }, { word: 'бабочка', emoji: '🦋' }, { word: 'яблоко', emoji: '🍏' },
+];
+
+const SENTENCE_SCENARIOS = [
+  { emoji: '🐟', correct: 'Рыба плавает в реке', wrong1: 'Рыба летает в небе', wrong2: 'Рыба живёт в будке' },
+  { emoji: '🌈', correct: 'Радуга сияет после дождя', wrong1: 'Радуга лает на кошку', wrong2: 'Радуга растёт в саду' },
+  { emoji: '🐄', correct: 'Корова даёт вкусное молоко', wrong1: 'Корова летает в облаках', wrong2: 'Корова плавает в море' },
+  { emoji: '🚜', correct: 'Трактор пашет поле', wrong1: 'Трактор мяукает на крыше', wrong2: 'Трактор плавает в реке' },
+  { emoji: '🥧', correct: 'Бабушка испекла пирог', wrong1: 'Пирог бегает по дороге', wrong2: 'Пирог лает на прохожих' },
+  { emoji: '🐦‍⬛', correct: 'Ворона сидит на дереве', wrong1: 'Ворона живёт под водой', wrong2: 'Ворона даёт молоко' },
+];
+
+const NPC_AVATARS = { guide: '🦉', master: '🎵', baker: '👨‍🍳', artist: '🎨', crystal: '💎', door: '🚪' };
+
+const SPEECH_TASKS = {
+  master: {
+    type: 'find3d',
+    intro: [
+      { speaker: 'Мастер Пип', avatar: NPC_AVATARS.master, text: 'Ты нашёл мои камешки! Но проверь, слышишь ли ты звук [Р].' },
+      { speaker: 'Мастер Пип', avatar: NPC_AVATARS.master, text: 'Найди вокруг меня 3 предмета, в названии которых есть [Р]!' },
+    ],
+    config: { targetCount: 3 },
+    successDialog: [{ speaker: 'Мастер Пип', avatar: NPC_AVATARS.master, text: 'Отлично! Держи осколок!' }],
+  },
+  baker: {
+    type: 'helpCollect',
+    intro: [
+      { speaker: 'Пекарь Пыш', avatar: NPC_AVATARS.baker, text: 'Мне нужны продукты для пирога — только те, где есть [Р]!' },
+      { speaker: 'Пекарь Пыш', avatar: NPC_AVATARS.baker, text: 'Найди: грушу, картошку и пирог!' },
+    ],
+    config: { shoppingList: ['груша', 'картошка', 'пирог'] },
+    successDialog: [{ speaker: 'Пекарь Пыш', avatar: NPC_AVATARS.baker, text: 'Все с [Р]! Спасибо, вот осколок!' }],
+  },
+  artist: {
+    type: 'chooseCard',
+    intro: [
+      { speaker: 'Художник Кисточка', avatar: NPC_AVATARS.artist, text: 'Выбери картинки только там, где есть [Р]!' },
+      { speaker: 'Художник Кисточка', avatar: NPC_AVATARS.artist, text: 'Найди картинку со звуком [Р] среди четырёх!' },
+    ],
+    config: { rounds: 3 },
+    successDialog: [{ speaker: 'Художник Кисточка', avatar: NPC_AVATARS.artist, text: 'Все с [Р]! Вот осколок!' }],
+  },
+  locked: {
+    type: 'oddOneOut',
+    intro: [
+      { speaker: 'Волшебная дверь', avatar: NPC_AVATARS.door, text: 'Последнее испытание, герой! Найди лишнее слово.' },
+      { speaker: 'Волшебная дверь', avatar: NPC_AVATARS.door, text: 'Три слова со звуком [Р], а одно — без него!' },
+    ],
+    config: { rounds: 3 },
+    successDialog: [{ speaker: 'Волшебная дверь', avatar: NPC_AVATARS.door, text: 'Ты справился! Дверь открыта, вот осколок!' }],
+  },
+  crystal: {
+    type: 'soundPosition',
+    intro: [
+      { speaker: 'Кристалл Звука', avatar: NPC_AVATARS.crystal, text: 'Осколки вернулись. Но я ещё не проснулся.' },
+      { speaker: 'Кристалл Звука', avatar: NPC_AVATARS.crystal, text: 'Где в слове живёт [Р] — в начале, в середине или в конце?' },
+    ],
+    config: { rounds: 3 },
+    successDialog: [{ speaker: 'Кристалл Звука', avatar: NPC_AVATARS.crystal, text: 'Ты знаешь, где живёт [Р]!' }],
+  },
+  guide: {
+    type: 'makeSentence',
+    intro: [
+      { speaker: 'Совунья', avatar: NPC_AVATARS.guide, text: 'Последний шаг! Выбери правильное предложение к картинке.' },
+      { speaker: 'Совунья', avatar: NPC_AVATARS.guide, text: 'В нём должно быть слово со звуком [Р]!' },
+    ],
+    config: { rounds: 3 },
+    successDialog: [{ speaker: 'Совунья', avatar: NPC_AVATARS.guide, text: 'Невероятно! Ты спас Звукоград!' }],
+  },
+};
+
+/* =====================================================================
+   МУЗЫКА: мелодия и бас (в Hz) — редактируется здесь
+   ===================================================================== */
+const MUSIC_MELODY = [
+  // Такт 1: C major
+  { f: 523.25, d: 0.38 }, // C5
+  { f: 659.25, d: 0.38 }, // E5
+  { f: 783.99, d: 0.38 }, // G5
+  { f: 659.25, d: 0.38 }, // E5
+  // Такт 2: F major
+  { f: 698.46, d: 0.38 }, // F5
+  { f: 880.00, d: 0.38 }, // A5
+  { f: 1046.50, d: 0.38 }, // C6
+  { f: 880.00, d: 0.38 }, // A5
+  // Такт 3: G major
+  { f: 783.99, d: 0.38 }, // G5
+  { f: 987.77, d: 0.38 }, // B5
+  { f: 1174.66, d: 0.38 }, // D6
+  { f: 987.77, d: 0.38 }, // B5
+  // Такт 4: C major (разрешение)
+  { f: 1046.50, d: 0.38 }, // C6
+  { f: 783.99, d: 0.38 }, // G5
+  { f: 659.25, d: 0.38 }, // E5
+  { f: 523.25, d: 0.38 }, // C5
+];
+const MUSIC_BASS = [130.81, 174.61, 196.00, 130.81]; // C3, F3, G3, C3
+
+/* =====================================================================
+   CONFIG
+   ===================================================================== */
+const CONFIG = {
+  groundSize: 200, groundSeg: 90,
+  fogColor: 0xcfe8f0, fogNear: 50, fogFar: 150,
+  sunPos: new THREE.Vector3(40, 60, 30),
+  playerSpeed: 5.0, playerRadius: 0.55, worldLimit: 50,
+  cameraMinDist: 3.5, cameraMaxDist: 18,
+  cameraMinPitch: 0.12, cameraMaxPitch: 1.35,
+};
+const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || window.innerWidth < 768;
+
+/* =====================================================================
+   AUDIO ENGINE (Web Audio API, всё процедурно)
+   ===================================================================== */
+const AudioEngine = {
+  ctx: null,
+  musicGain: null,
+  sfxGain: null,
+  musicStarted: false,
+  musicTimeoutId: null,
+  currentNoteIndex: 0,
+
+  init() {
+    if (this.ctx) return;
+    try {
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      this.musicGain = this.ctx.createGain();
+      this.sfxGain = this.ctx.createGain();
+      this.musicGain.connect(this.ctx.destination);
+      this.sfxGain.connect(this.ctx.destination);
+      this.updateVolumes();
+    } catch (e) { console.warn('Audio init failed', e); }
+  },
+
+  resume() {
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+  },
+
+  ready() { return !!this.ctx; },
+
+  updateVolumes() {
+    if (!this.ctx) return;
+    const m = (settings.music / 100) * 0.4;
+    const s = (settings.sfx / 100) * 0.5;
+    this.musicGain.gain.setTargetAtTime(m, this.ctx.currentTime, 0.05);
+    this.sfxGain.gain.setTargetAtTime(s, this.ctx.currentTime, 0.03);
+  },
+
+  tone(freq, dur, type = 'sine', vol = 0.12, delay = 0, dest = null) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime + delay;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(gain);
+    gain.connect(dest || this.sfxGain);
+    osc.start(t);
+    osc.stop(t + dur + 0.05);
+  },
+
+  // ---- Sounds ----
+  footstep() {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    const bufferSize = Math.floor(this.ctx.sampleRate * 0.08);
+    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      const env = 1 - (i / bufferSize);
+      data[i] = (Math.random() * 2 - 1) * env * 0.4;
+    }
+    const src = this.ctx.createBufferSource();
+    src.buffer = buffer;
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 350 + Math.random() * 150;
+    const gain = this.ctx.createGain();
+    gain.gain.value = 0.15;
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.sfxGain);
+    src.start(t);
+  },
+
+  coin() {
+    this.tone(988, 0.09, 'triangle', 0.13);      // B5
+    this.tone(1319, 0.13, 'triangle', 0.11, 0.05); // E6
+  },
+
+  star() {
+    this.tone(523, 0.1, 'triangle', 0.1);        // C5
+    this.tone(659, 0.1, 'triangle', 0.1, 0.08);  // E5
+    this.tone(784, 0.15, 'triangle', 0.1, 0.16); // G5
+    this.tone(1047, 0.25, 'triangle', 0.12, 0.24); // C6
+  },
+
+  correct() {
+    this.tone(659, 0.12, 'sine', 0.14);
+    this.tone(784, 0.12, 'sine', 0.14, 0.08);
+    this.tone(988, 0.22, 'sine', 0.16, 0.16);
+  },
+
+  wrong() {
+    this.tone(440, 0.15, 'sine', 0.11);
+    this.tone(349, 0.25, 'sine', 0.09, 0.1);
+  },
+
+  interact() {
+    this.tone(523, 0.07, 'sine', 0.09);
+    this.tone(659, 0.09, 'sine', 0.08, 0.05);
+  },
+
+  magic() {
+    this.tone(523, 0.12, 'triangle', 0.13);
+    this.tone(659, 0.12, 'triangle', 0.13, 0.1);
+    this.tone(784, 0.12, 'triangle', 0.13, 0.2);
+    this.tone(1047, 0.35, 'triangle', 0.15, 0.3);
+  },
+
+  doorOpen() {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(70, t);
+    osc.frequency.exponentialRampToValueAtTime(30, t + 1.2);
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.12, t + 0.1);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.3);
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 220;
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.sfxGain);
+    osc.start(t);
+    osc.stop(t + 1.3);
+  },
+
+  shardArrive() {
+    this.tone(784, 0.18, 'sine', 0.11);
+    this.tone(1046, 0.3, 'sine', 0.13, 0.1);
+  },
+
+  victory() {
+    const notes = [523, 659, 784, 1047, 1319, 1568];
+    notes.forEach((f, i) => this.tone(f, 0.35, 'triangle', 0.12, i * 0.14));
+  },
+
+  // ---- Music ----
+  startMusic() {
+    if (!this.ctx || this.musicStarted) return;
+    this.musicStarted = true;
+    this.currentNoteIndex = 0;
+    this.playNextMusicNote();
+  },
+
+  stopMusic() {
+    this.musicStarted = false;
+    if (this.musicTimeoutId) {
+      clearTimeout(this.musicTimeoutId);
+      this.musicTimeoutId = null;
+    }
+  },
+
+  playNextMusicNote() {
+    if (!this.musicStarted) return;
+    const note = MUSIC_MELODY[this.currentNoteIndex % MUSIC_MELODY.length];
+    this.tone(note.f, note.d * 1.5, 'triangle', 0.11, 0, this.musicGain);
+    if (this.currentNoteIndex % 4 === 0) {
+      const bassNote = MUSIC_BASS[Math.floor(this.currentNoteIndex / 4) % MUSIC_BASS.length];
+      this.tone(bassNote, 1.4, 'sine', 0.09, 0, this.musicGain);
+    }
+    this.currentNoteIndex++;
+    this.musicTimeoutId = setTimeout(() => this.playNextMusicNote(), note.d * 1000);
+  },
+};
+
+/* =====================================================================
+   STATE
+   ===================================================================== */
+const gameState = {
+  phase: 'loading', shards: 0,
+  quests: {
+    master: { state: 'available', found: 0 },
+    baker:  { state: 'available', found: 0 },
+    artist: { state: 'available', found: 0 },
+    locked: { state: 'available', found: 0 },
+  },
+  startedAt: null,
+};
+const rewards = { stars: 0, coins: 0, magicItems: [] };
+const settings = { sfx: 80, music: 60, font: 'normal' };
+let controlsLocked = false;
+let activeSpeechTask = null;
+let gameStarted = false;
+let footstepTimer = 0;
+
+/* =====================================================================
+   SAVE / LOAD
+   ===================================================================== */
+const SAVE_KEY = 'zvukograd_save_v4';
+const SAVE_VERSION = 4;
+
+function saveProgress() {
+  try {
+    const data = {
+      version: SAVE_VERSION, timestamp: Date.now(),
+      rewards: { stars: rewards.stars, coins: rewards.coins, magicItems: rewards.magicItems.slice() },
+      shards: gameState.shards,
+      quests: JSON.parse(JSON.stringify(gameState.quests)),
+      startedAt: gameState.startedAt,
+    };
+    localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+  } catch (e) {}
+}
+function loadProgress() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    if (data.version !== SAVE_VERSION) return null;
+    return data;
+  } catch (e) { return null; }
+}
+function clearProgress() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+
+function loadSettings() {
+  try {
+    const raw = localStorage.getItem('zvukograd_settings');
+    if (raw) Object.assign(settings, JSON.parse(raw));
+  } catch (e) {}
+  const sfxEl = document.getElementById('set-sfx');
+  const musicEl = document.getElementById('set-music');
+  if (sfxEl) sfxEl.value = settings.sfx;
+  if (musicEl) musicEl.value = settings.music;
+  document.querySelectorAll('.toggle-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.font === settings.font);
+  });
+  applyFontSize(settings.font);
+  if (AudioEngine.ready()) AudioEngine.updateVolumes();
+}
+function saveSettings() {
+  try { localStorage.setItem('zvukograd_settings', JSON.stringify(settings)); } catch (e) {}
+}
+function applyFontSize(size) {
+  const root = document.documentElement;
+  if (size === 'large') root.style.fontSize = '18px';
+  else if (size === 'small') root.style.fontSize = '14px';
+  else root.style.fontSize = '16px';
+}
+
+/* =====================================================================
+   RENDERER, SCENE, CAMERA
+   ===================================================================== */
+const canvas = document.getElementById('game');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+} catch (e) {
+  document.body.innerHTML = '<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#2a4a2a;font-size:20px;padding:20px;background:#d9f1ff;text-align:center;">Ваш браузер не поддерживает WebGL.</div>';
+  throw e;
+}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(CONFIG.fogColor, CONFIG.fogNear, CONFIG.fogFar);
+const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 400);
+camera.position.set(0, 4, 20);
+const rig = { yaw: 0, pitch: 0.42, distance: 9, targetDistance: 9, smoothDistance: 9 };
+
+scene.add(new THREE.HemisphereLight(0xdff2ff, 0x6a8a4a, 0.9));
+const sun = new THREE.DirectionalLight(0xfff2d0, 2.6);
+sun.position.copy(CONFIG.sunPos);
+sun.castShadow = true;
+const shadowSize = isMobile ? 1024 : 2048;
+sun.shadow.mapSize.set(shadowSize, shadowSize);
+sun.shadow.camera.left = -50; sun.shadow.camera.right = 50;
+sun.shadow.camera.top = 50; sun.shadow.camera.bottom = -50;
+sun.shadow.camera.near = 1; sun.shadow.camera.far = 160;
+sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03;
+scene.add(sun); scene.add(sun.target);
+scene.add(new THREE.DirectionalLight(0xa8d8ff, 0.35));
+
+/* =====================================================================
+   UTILITIES
+   ===================================================================== */
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+function shuffle(a) { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; }
+
+function getGroundY(x, z) {
+  const d = Math.sqrt(x*x + z*z); let y = 0;
+  if (d > 22) {
+    const t = Math.min(1, (d - 22) / 30);
+    y += Math.sin(x*0.12) * Math.cos(z*0.12) * 2.8 * t;
+    y += Math.sin(x*0.3 + 1.5) * Math.cos(z*0.2) * 1.1 * t;
+  }
+  if (d > 60) y += (d - 60) * 0.75;
+  return y;
+}
+
+function addColorAttr(geo, hex) {
+  const c = new THREE.Color(hex);
+  const arr = new Float32Array(geo.attributes.position.count * 3);
+  for (let i = 0; i < geo.attributes.position.count; i++) { arr[i*3]=c.r; arr[i*3+1]=c.g; arr[i*3+2]=c.b; }
+  geo.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+  return geo;
+}
+
+function mergeGeos(geos) {
+  const ex = geos.map(g => g.index ? g.toNonIndexed() : g);
+  const total = ex.reduce((s, g) => s + g.attributes.position.count, 0);
+  const pos = new Float32Array(total*3), nor = new Float32Array(total*3), col = new Float32Array(total*3);
+  let off = 0;
+  ex.forEach(g => {
+    if (!g.attributes.normal) g.computeVertexNormals();
+    pos.set(g.attributes.position.array, off*3);
+    nor.set(g.attributes.normal.array, off*3);
+    col.set(g.attributes.color.array, off*3);
+    off += g.attributes.position.count;
+  });
+  const m = new THREE.BufferGeometry();
+  m.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  m.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  m.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  m.computeBoundingSphere();
+  return m;
+}
+
+/* =====================================================================
+   SKY, GROUND, PATH
+   ===================================================================== */
+function createSky() {
+  const geo = new THREE.SphereGeometry(200, 32, 16);
+  const mat = new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false,
+    uniforms: {
+      topColor: { value: new THREE.Color(0x4a9ee0) },
+      midColor: { value: new THREE.Color(0xa8d8f0) },
+      bottomColor: { value: new THREE.Color(0xf5f0d8) },
+      sunDir: { value: CONFIG.sunPos.clone().normalize() },
+    },
+    vertexShader: `varying vec3 vWorldPos; void main() { vec4 wp = modelMatrix * vec4(position,1.0); vWorldPos = wp.xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+    fragmentShader: `uniform vec3 topColor,midColor,bottomColor,sunDir; varying vec3 vWorldPos; void main() { vec3 d = normalize(vWorldPos); float h = d.y; vec3 c; if (h>0.0) c = mix(midColor, topColor, pow(h,0.7)); else c = mix(midColor, bottomColor, pow(-h,0.45)); float s = max(dot(d,sunDir),0.0); c += vec3(1.0,0.9,0.7)*pow(s,24.0)*0.45 + vec3(1.0,0.95,0.8)*pow(s,300.0)*0.6; gl_FragColor = vec4(c,1.0); }`,
+  });
+  const m = new THREE.Mesh(geo, mat);
+  m.renderOrder = -1; m.frustumCulled = false;
+  return m;
+}
+
+function createGround() {
+  const geo = new THREE.PlaneGeometry(CONFIG.groundSize, CONFIG.groundSize, CONFIG.groundSeg, CONFIG.groundSeg);
+  geo.rotateX(-Math.PI / 2);
+  const pos = geo.attributes.position;
+  const colors = [];
+  const c1 = new THREE.Color(0x8fce5c), c2 = new THREE.Color(0x6fb043), c3 = new THREE.Color(0xa8dd7c);
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i);
+    pos.setY(i, getGroundY(x, z));
+    const t = (Math.sin(x*0.4) + Math.cos(z*0.35) + 2) / 4;
+    const c = c1.clone().lerp(c2, t);
+    if (Math.sin(x*0.15 + z*0.2) > 0.85) c.lerp(c3, 0.5);
+    colors.push(c.r, c.g, c.b);
+  }
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  geo.computeVertexNormals();
+  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1.0 }));
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+function createPath(points, width = 1.6) {
+  const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(p.x, getGroundY(p.x, p.z) + 0.06, p.z)));
+  const segs = 40;
+  const verts = [], indices = [];
+  for (let i = 0; i <= segs; i++) {
+    const t = i / segs;
+    const p = curve.getPoint(t), tan = curve.getTangent(t).normalize();
+    const perp = new THREE.Vector3(-tan.z, 0, tan.x);
+    const l = p.clone().addScaledVector(perp, width/2);
+    const r = p.clone().addScaledVector(perp, -width/2);
+    verts.push(l.x, l.y, l.z, r.x, r.y, r.z);
+  }
+  for (let i = 0; i < segs; i++) {
+    const a = i * 2;
+    indices.push(a, a+2, a+1, a+1, a+2, a+3);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+  geo.setIndex(indices); geo.computeVertexNormals();
+  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
+    color: 0xc9b58a, roughness: 1.0, polygonOffset: true, polygonOffsetFactor: -1,
+  }));
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+/* =====================================================================
+   CRYSTAL
+   ===================================================================== */
+function createCrystal() {
+  const g = new THREE.Group();
+  const stoneMat = new THREE.MeshStandardMaterial({ color: 0x9aa0a8, flatShading: true, roughness: 0.95 });
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.6, 0.6, 8), stoneMat);
+  base.position.y = 0.3; base.castShadow = true; base.receiveShadow = true; g.add(base);
+  const base2 = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 2.2, 0.5, 8), stoneMat);
+  base2.position.y = 0.85; base2.castShadow = true; base2.receiveShadow = true; g.add(base2);
+  const crystalMat = new THREE.MeshStandardMaterial({
+    color: 0x7fd0ff, emissive: 0x4a9ee0, emissiveIntensity: 0.7,
+    metalness: 0.3, roughness: 0.15, flatShading: true, transparent: true, opacity: 0.92,
+  });
+  const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(1.2, 0), crystalMat);
+  crystal.scale.y = 1.6; crystal.position.y = 2.8; crystal.castShadow = true; g.add(crystal);
+  const glow = new THREE.Mesh(new THREE.OctahedronGeometry(1.55, 0), new THREE.MeshBasicMaterial({
+    color: 0xa8e0ff, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false,
+  }));
+  glow.scale.y = 1.75; glow.position.y = 2.8; g.add(glow);
+  const shardMat = new THREE.MeshStandardMaterial({ color: 0xa8e0ff, emissive: 0x6fc0ff, emissiveIntensity: 1.0, flatShading: true });
+  const shards = [];
+  for (let i = 0; i < 4; i++) {
+    const s = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), shardMat);
+    s.castShadow = true; g.add(s); shards.push(s);
+  }
+  const crystalLight = new THREE.PointLight(0x7fd0ff, 2.5, 22, 2);
+  crystalLight.position.y = 2.8; g.add(crystalLight);
+  const runeRing = new THREE.Mesh(new THREE.RingGeometry(2.8, 3.3, 32), new THREE.MeshBasicMaterial({
+    color: 0x9fe0ff, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+  }));
+  runeRing.rotation.x = -Math.PI / 2; runeRing.position.y = 0.03; g.add(runeRing);
+  g.userData = { crystal, glow, shards, light: crystalLight, runeRing };
+  return g;
+}
+
+/* =====================================================================
+   HOUSE (дверь теперь на петле — открывается поворотом)
+   ===================================================================== */
+function createHouse({ wallColor = 0xf3c8a0, roofColor = 0xc0392b } = {}) {
+  const W = 4.0, H = 3.0, D = 4.0;
+  const g = new THREE.Group();
+  const wallMat = new THREE.MeshStandardMaterial({ color: wallColor, flatShading: true, roughness: 0.9 });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(W, H, D), wallMat);
+  body.position.y = H/2; body.castShadow = true; body.receiveShadow = true; g.add(body);
+  const roofMat = new THREE.MeshStandardMaterial({ color: roofColor, flatShading: true, roughness: 0.75 });
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(W*0.9, 2.2, 4), roofMat);
+  roof.rotation.y = Math.PI/4; roof.position.y = H + 1.1;
+  roof.castShadow = true; roof.receiveShadow = true; g.add(roof);
+
+  // Дверь на петле
+  const doorMat = new THREE.MeshStandardMaterial({ color: 0x6b3a1e, flatShading: true });
+  const doorHinge = new THREE.Group();
+  doorHinge.position.set(-0.45, 0.85, D/2 + 0.06);
+  const doorMesh = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.7, 0.12), doorMat);
+  doorMesh.position.set(0.45, 0, 0);
+  doorMesh.castShadow = true;
+  doorHinge.add(doorMesh);
+  const knob = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6),
+    new THREE.MeshStandardMaterial({ color: 0xffd93d, metalness: 0.6, roughness: 0.3 }));
+  knob.position.set(0.73, 0.05, 0.08);
+  doorMesh.add(knob);
+  g.add(doorHinge);
+  g.userData.door = doorHinge;
+
+  const frameMat = new THREE.MeshStandardMaterial({ color: 0x6b3a1e, flatShading: true });
+  const winMat = new THREE.MeshStandardMaterial({ color: 0xa8d8ff, emissive: 0x88bbee, emissiveIntensity: 0.35, roughness: 0.3, metalness: 0.2 });
+  for (const w of [{x:-1.2,z:D/2+0.06,ry:0},{x:1.2,z:D/2+0.06,ry:0},{x:-W/2-0.06,z:0,ry:-Math.PI/2},{x:W/2+0.06,z:0,ry:Math.PI/2}]) {
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.0, 0.08), frameMat);
+    frame.position.set(w.x, 1.9, w.z); frame.rotation.y = w.ry; frame.castShadow = true; g.add(frame);
+    const win = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.82, 0.1), winMat);
+    win.position.set(w.x, 1.9, w.z); win.rotation.y = w.ry;
+    if (w.ry === 0) win.position.z += 0.03; else win.position.x += w.ry > 0 ? 0.03 : -0.03;
+    g.add(win);
+  }
+  const chim = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.4, 0.55), new THREE.MeshStandardMaterial({ color: 0x8b4513, flatShading: true }));
+  chim.position.set(W/3, H + 1.5, -D/4); chim.castShadow = true; g.add(chim);
+  return g;
+}
+
+function createWell() {
+  const g = new THREE.Group();
+  const stoneMat = new THREE.MeshStandardMaterial({ color: 0x8a8a8a, flatShading: true, roughness: 1 });
+  const woodMat = new THREE.MeshStandardMaterial({ color: 0x7a4a2a, flatShading: true });
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.05, 1.3, 12, 1, true), stoneMat);
+  body.position.y = 0.65; body.castShadow = true; body.receiveShadow = true; g.add(body);
+  const water = new THREE.Mesh(new THREE.CircleGeometry(0.88, 16), new THREE.MeshStandardMaterial({ color: 0x3a88b8, roughness: 0.15, metalness: 0.3 }));
+  water.rotation.x = -Math.PI/2; water.position.y = 0.35; g.add(water);
+  for (const x of [-0.95, 0.95]) {
+    const p = new THREE.Mesh(new THREE.BoxGeometry(0.13, 2.4, 0.13), woodMat);
+    p.position.set(x, 1.2, 0); p.castShadow = true; g.add(p);
+  }
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.13, 0.13), woodMat);
+  beam.position.set(0, 2.25, 0); beam.castShadow = true; g.add(beam);
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(1.5, 0.9, 4), new THREE.MeshStandardMaterial({ color: 0xc0392b, flatShading: true }));
+  roof.rotation.y = Math.PI/4; roof.position.y = 2.8; roof.castShadow = true; g.add(roof);
+  return g;
+}
+
+function createPond(x, z, radius = 4) {
+  const g = new THREE.Group();
+  g.position.set(x, getGroundY(x, z), z);
+  const water = new THREE.Mesh(new THREE.CircleGeometry(radius, 32), new THREE.MeshStandardMaterial({
+    color: 0x4aa8d8, metalness: 0.35, roughness: 0.15, transparent: true, opacity: 0.88,
+  }));
+  water.rotation.x = -Math.PI/2; water.position.y = 0.06; water.receiveShadow = true; g.add(water);
+  const stoneMat = new THREE.MeshStandardMaterial({ color: 0x9a9a9a, flatShading: true, roughness: 1 });
+  for (let i = 0; i < 20; i++) {
+    const a = (i/20)*Math.PI*2, r = radius + rand(-0.1, 0.4);
+    const s = new THREE.Mesh(new THREE.IcosahedronGeometry(rand(0.3, 0.55), 0), stoneMat);
+    s.position.set(Math.cos(a)*r, 0.1, Math.sin(a)*r);
+    s.rotation.set(rand(0,Math.PI), rand(0,Math.PI), rand(0,Math.PI));
+    s.scale.y = 0.65; s.castShadow = true; s.receiveShadow = true; g.add(s);
+  }
+  g.userData.water = water;
+  return g;
+}
+
+function createSignpost() {
+  const g = new THREE.Group();
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 2.6, 6), new THREE.MeshStandardMaterial({ color: 0x7a4a2a, flatShading: true }));
+  post.position.y = 1.3; post.castShadow = true; g.add(post);
+  const cnv = document.createElement('canvas');
+  cnv.width = 512; cnv.height = 256;
+  const ctx = cnv.getContext('2d');
+  ctx.fillStyle = '#e8c880'; ctx.fillRect(0,0,512,256);
+  ctx.strokeStyle = '#7a4a2a'; ctx.lineWidth = 18; ctx.strokeRect(12,12,488,232);
+  ctx.fillStyle = '#3a2a1a'; ctx.font = 'bold 76px Trebuchet MS, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('ЗВУКОГРАД', 256, 128);
+  const tex = new THREE.CanvasTexture(cnv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const board = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.3, 0.14), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 }));
+  board.position.y = 2.1; board.castShadow = true; g.add(board);
+  return g;
+}
+
+/* =====================================================================
+   TREES, FLOWERS, GRASS
+   ===================================================================== */
+function buildRoundTreeGeo() {
+  const parts = [];
+  const trunk = new THREE.CylinderGeometry(0.18, 0.3, 1.8, 6);
+  trunk.translate(0, 0.9, 0); addColorAttr(trunk, 0x8b6a4a); parts.push(trunk);
+  for (const [x,y,z,r] of [[0,2.3,0,1.05],[0.7,2.0,0.35,0.75],[-0.65,2.1,-0.4,0.8],[0.25,2.85,-0.25,0.7],[-0.3,2.6,0.5,0.6]]) {
+    const geo = new THREE.IcosahedronGeometry(r, 1);
+    geo.translate(x, y, z); addColorAttr(geo, 0x6fbf4a); parts.push(geo);
+  }
+  return mergeGeos(parts);
+}
+
+function buildPineTreeGeo() {
+  const parts = [];
+  const trunk = new THREE.CylinderGeometry(0.15, 0.25, 1.4, 6);
+  trunk.translate(0, 0.7, 0); addColorAttr(trunk, 0x7a5a3a); parts.push(trunk);
+  for (const [y,r,h] of [[1.6,1.35,1.5],[2.4,1.05,1.3],[3.1,0.7,1.1]]) {
+    const geo = new THREE.ConeGeometry(r, h, 7);
+    geo.translate(0, y, 0); addColorAttr(geo, 0x3a8a3a); parts.push(geo);
+  }
+  return mergeGeos(parts);
+}
+
+function createFlowers(count = 600) {
+  const group = new THREE.Group();
+  const dummy = new THREE.Object3D();
+  const c = new THREE.Color();
+  const palette = [0xff6b9d, 0xffd93d, 0xff8c42, 0xb28dff, 0xffffff, 0xff5a5a, 0xffb3d9];
+  const positions = [];
+  for (let i = 0; i < count; i++) {
+    const a = rand(0, Math.PI*2), r = rand(5, 55);
+    const x = Math.cos(a)*r, z = Math.sin(a)*r;
+    if (Math.hypot(x, z) < 4.5) continue;
+    positions.push({ x, z, y: getGroundY(x, z) });
+  }
+  const stemGeo = new THREE.CylinderGeometry(0.022, 0.022, 0.32, 4);
+  stemGeo.translate(0, 0.16, 0);
+  const stems = new THREE.InstancedMesh(stemGeo, new THREE.MeshStandardMaterial({ color: 0x4a9e3a, flatShading: true }), positions.length);
+  stems.receiveShadow = true;
+  const headGeo = new THREE.IcosahedronGeometry(0.11, 0);
+  headGeo.translate(0, 0.36, 0);
+  const heads = new THREE.InstancedMesh(headGeo, new THREE.MeshStandardMaterial({ flatShading: true, roughness: 0.85 }), positions.length);
+  heads.castShadow = true;
+  positions.forEach((p, i) => {
+    dummy.position.set(p.x, p.y, p.z);
+    dummy.rotation.set(0, rand(0, Math.PI*2), 0);
+    dummy.scale.setScalar(rand(0.85, 1.35)); dummy.updateMatrix();
+    stems.setMatrixAt(i, dummy.matrix); heads.setMatrixAt(i, dummy.matrix);
+    c.setHex(pick(palette)); heads.setColorAt(i, c);
+  });
+  stems.instanceMatrix.needsUpdate = true;
+  heads.instanceMatrix.needsUpdate = true;
+  if (heads.instanceColor) heads.instanceColor.needsUpdate = true;
+  stems.computeBoundingSphere(); heads.computeBoundingSphere();
+  group.add(stems); group.add(heads);
+  return group;
+}
+
+function createGrass(count = 2200) {
+  const geo = new THREE.ConeGeometry(0.07, 0.42, 3);
+  geo.translate(0, 0.21, 0);
+  const mesh = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ flatShading: true, roughness: 1 }), count);
+  mesh.receiveShadow = true;
+  const palette = [0x5a9e3a, 0x6fb043, 0x4a8e2a, 0x7ac04a, 0x88c85c];
+  const dummy = new THREE.Object3D();
+  const c = new THREE.Color();
+  for (let i = 0; i < count; i++) {
+    const a = rand(0, Math.PI*2), r = rand(3, 65);
+    const x = Math.cos(a)*r, z = Math.sin(a)*r;
+    dummy.position.set(x, getGroundY(x, z), z);
+    dummy.rotation.set(rand(-0.15, 0.15), rand(0, Math.PI*2), rand(-0.15, 0.15));
+    dummy.scale.set(rand(0.7,1.5), rand(0.8,1.4), rand(0.7,1.5));
+    dummy.updateMatrix(); mesh.setMatrixAt(i, dummy.matrix);
+    c.setHex(pick(palette)); mesh.setColorAt(i, c);
+  }
+  mesh.instanceMatrix.needsUpdate = true;
+  if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  mesh.computeBoundingSphere();
+  return mesh;
+}
+
+function buildMushroomGeo(capHex) {
+  const parts = [];
+  const stem = new THREE.CylinderGeometry(0.13, 0.17, 0.5, 8);
+  stem.translate(0, 0.25, 0); addColorAttr(stem, 0xf5eede); parts.push(stem);
+  const cap = new THREE.SphereGeometry(0.3, 10, 6, 0, Math.PI*2, 0, Math.PI/2);
+  cap.scale(1, 0.9, 1); cap.translate(0, 0.5, 0); addColorAttr(cap, capHex); parts.push(cap);
+  return mergeGeos(parts);
+}
+
+function createRock(scale = 1) {
+  const m = new THREE.Mesh(new THREE.IcosahedronGeometry(rand(0.4, 0.85)*scale, 0), new THREE.MeshStandardMaterial({
+    color: pick([0x8a8a8a,0x7a7a7a,0x9a9a9a,0xa0a0a0,0x88888a]), flatShading: true, roughness: 1.0,
+  }));
+  m.scale.set(rand(0.9,1.4), rand(0.55,0.85), rand(0.9,1.4));
+  m.rotation.set(rand(0,Math.PI), rand(0,Math.PI), rand(0,Math.PI));
+  m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+
+function createBush() {
+  const color = pick([0x6fbf4a,0x5aa83a,0x8fd65c,0x4a9e3a]);
+  const parts = [];
+  const count = 3 + Math.floor(Math.random()*3);
+  for (let i = 0; i < count; i++) {
+    const s = rand(0.45, 0.75);
+    const geo = new THREE.IcosahedronGeometry(s, 1);
+    geo.translate(rand(-0.5,0.5), s*0.55 + rand(0,0.25), rand(-0.5,0.5));
+    addColorAttr(geo, color); parts.push(geo);
+  }
+  const m = new THREE.Mesh(mergeGeos(parts), new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.9 }));
+  m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+
+function createCloud() {
+  const g = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, flatShading: true, roughness: 1, emissive: 0xffffff, emissiveIntensity: 0.15 });
+  const count = 3 + Math.floor(Math.random()*3);
+  for (let i = 0; i < count; i++) {
+    const s = rand(1.2, 2.3);
+    const puff = new THREE.Mesh(new THREE.IcosahedronGeometry(s, 1), mat);
+    puff.position.set(rand(-2.2,2.2), rand(-0.4,0.4), rand(-1.2,1.2));
+    puff.scale.y = 0.8; g.add(puff);
+  }
+  return g;
+}
+
+function createFireflies(count = 100) {
+  const geo = new THREE.BufferGeometry();
+  const positions = new Float32Array(count*3);
+  const phases = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    const a = rand(0, Math.PI*2), r = rand(8, 32);
+    positions[i*3] = Math.cos(a)*r;
+    positions[i*3+1] = rand(1.0, 4.5);
+    positions[i*3+2] = Math.sin(a)*r;
+    phases[i] = rand(0, Math.PI*2);
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geo.userData.basePositions = positions.slice();
+  geo.userData.phases = phases;
+  const cnv = document.createElement('canvas');
+  cnv.width = 64; cnv.height = 64;
+  const ctx = cnv.getContext('2d');
+  const grd = ctx.createRadialGradient(32,32,0,32,32,32);
+  grd.addColorStop(0, 'rgba(255,255,200,1)');
+  grd.addColorStop(0.3, 'rgba(255,250,140,0.7)');
+  grd.addColorStop(1, 'rgba(255,240,100,0)');
+  ctx.fillStyle = grd; ctx.fillRect(0,0,64,64);
+  const tex = new THREE.CanvasTexture(cnv);
+  return new THREE.Points(geo, new THREE.PointsMaterial({
+    size: 0.55, map: tex, transparent: true, blending: THREE.AdditiveBlending,
+    depthWrite: false, sizeAttenuation: true, color: 0xffffff,
+  }));
+}
+
+/* =====================================================================
+   WORLD BUILD
+   ===================================================================== */
+const world = new THREE.Group();
+scene.add(world);
+world.add(createSky());
+world.add(createGround());
+world.add(createPath([{x:0,z:0},{x:-3,z:4},{x:-7,z:6},{x:-11,z:7.5}]));
+world.add(createPath([{x:0,z:0},{x:4,z:3},{x:9,z:6},{x:12.5,z:9}]));
+world.add(createPath([{x:0,z:0},{x:-3,z:-4},{x:-6,z:-9},{x:-9,z:-12}]));
+world.add(createPath([{x:0,z:0},{x:3,z:-3},{x:6,z:-7},{x:8.5,z:-10}]));
+
+const crystal = createCrystal();
+world.add(crystal);
+
+const colliders = [];
+const cameraObstacles = [];
+const interactables = [];
+colliders.push({ x: 0, z: 0, r: 2.8 });
+
+const housesDef = [
+  { pos: [-14, 8], wall: 0xf3c8a0, roof: 0xc0392b },
+  { pos: [14, 10], wall: 0xc8e8c0, roof: 0x2c5aa0 },
+  { pos: [-10, -14], wall: 0xf0d0a0, roof: 0x8a3aa8 },
+  { pos: [10, -12], wall: 0xd8c0e8, roof: 0xe07a2a },
+];
+const houseObjects = [];
+for (const h of housesDef) {
+  const house = createHouse({ wallColor: h.wall, roofColor: h.roof });
+  house.position.set(h.pos[0], getGroundY(h.pos[0], h.pos[1]), h.pos[1]);
+  house.rotation.y = Math.atan2(-h.pos[0], -h.pos[1]);
+  world.add(house); houseObjects.push(house);
+  colliders.push({ x: h.pos[0], z: h.pos[1], r: 2.7 });
+  cameraObstacles.push(house);
+}
+
+const well = createWell();
+well.position.set(6, getGroundY(6, 3), 3);
+world.add(well);
+colliders.push({ x: 6, z: 3, r: 1.2 });
+cameraObstacles.push(well);
+interactables.push({ obj: well, radius: 2.6, action: () => { AudioEngine.interact(); showNotification('В колодце прохладная вода…'); } });
+
+const pond = createPond(18, -8, 4.2);
+world.add(pond);
+
+const signpost = createSignpost();
+signpost.position.set(3, getGroundY(3, 14), 14);
+signpost.rotation.y = Math.PI + 0.2;
+world.add(signpost);
+interactables.push({ obj: signpost, radius: 2.8, action: () => { AudioEngine.interact(); showNotification('ЗВУКОГРАД · Первая поляна'); } });
+
+interactables.push({
+  obj: crystal, radius: 3.6,
+  action: () => {
+    AudioEngine.interact();
+    if (gameState.shards === 0) showNotification('Кристалл Звука тихо мерцает…');
+    else if (gameState.shards < 4) showNotification(`Кристалл оживает! Осколков: ${gameState.shards} из 4`);
+    else showNotification('Кристалл сияет всеми цветами радуги!');
+  },
+});
+
+const roundTreeGeo = buildRoundTreeGeo();
+const pineTreeGeo = buildPineTreeGeo();
+const treeMat = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.9 });
+
+function placeTrees(geo, count, rMin, rMax, sMin, sMax) {
+  const mesh = new THREE.InstancedMesh(geo, treeMat, count);
+  mesh.castShadow = true; mesh.receiveShadow = true;
+  const dummy = new THREE.Object3D();
+  let placed = 0, attempts = 0;
+  while (placed < count && attempts < count*15) {
+    attempts++;
+    const a = rand(0, Math.PI*2), r = rand(rMin, rMax);
+    const x = Math.cos(a)*r, z = Math.sin(a)*r;
+    if (housesDef.some(h => Math.hypot(x-h.pos[0], z-h.pos[1]) < 5.5)) continue;
+    if (Math.hypot(x-6, z-3) < 3) continue;
+    if (Math.hypot(x-18, z+8) < 6) continue;
+    if (Math.hypot(x, z) < 6) continue;
+    dummy.position.set(x, getGroundY(x, z), z);
+    dummy.rotation.set(0, rand(0, Math.PI*2), 0);
+    dummy.scale.setScalar(rand(sMin, sMax)); dummy.updateMatrix();
+    mesh.setMatrixAt(placed, dummy.matrix); placed++;
+  }
+  while (placed < count) { dummy.position.set(0,-500,0); dummy.updateMatrix(); mesh.setMatrixAt(placed, dummy.matrix); placed++; }
+  mesh.instanceMatrix.needsUpdate = true; mesh.computeBoundingSphere();
+  world.add(mesh);
+}
+
+placeTrees(roundTreeGeo, 30, 22, 55, 0.9, 1.5);
+placeTrees(roundTreeGeo, 15, 55, 80, 1.2, 1.8);
+placeTrees(pineTreeGeo, 20, 24, 55, 0.9, 1.5);
+placeTrees(pineTreeGeo, 12, 55, 85, 1.2, 1.8);
+
+const mushGeos = { red: buildMushroomGeo(0xe04a4a), orange: buildMushroomGeo(0xe08a4a), pink: buildMushroomGeo(0xd94a7a), glowing: buildMushroomGeo(0x9f7fff) };
+const mushMat = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.85 });
+const mushGlowMat = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.85, emissive: 0x5a3aa8, emissiveIntensity: 0.9 });
+for (const cl of [{x:-8,z:5,n:4,type:'glowing'},{x:7,z:-6,n:3,type:'red'},{x:12,z:3,n:3,type:'orange'},{x:-4,z:-8,n:3,type:'pink'},{x:20,z:4,n:3,type:'red'}]) {
+  for (let i = 0; i < cl.n; i++) {
+    const a = rand(0, Math.PI*2), r = rand(0.3, 1.5);
+    const x = cl.x + Math.cos(a)*r, z = cl.z + Math.sin(a)*r;
+    const m = new THREE.Mesh(mushGeos[cl.type], cl.type === 'glowing' ? mushGlowMat : mushMat);
+    m.position.set(x, getGroundY(x, z), z);
+    m.rotation.y = rand(0, Math.PI*2);
+    m.castShadow = true; m.receiveShadow = true; world.add(m);
+  }
+}
+
+for (let i = 0; i < 15; i++) {
+  const a = rand(0, Math.PI*2), r = rand(10, 50);
+  const x = Math.cos(a)*r, z = Math.sin(a)*r;
+  if (Math.hypot(x, z) < 5) continue;
+  const rock = createRock(); rock.position.set(x, getGroundY(x, z), z); world.add(rock);
+}
+for (let i = 0; i < 14; i++) {
+  const a = rand(0, Math.PI*2), r = rand(10, 45);
+  const x = Math.cos(a)*r, z = Math.sin(a)*r;
+  if (Math.hypot(x, z) < 6) continue;
+  const bush = createBush(); bush.position.set(x, getGroundY(x, z), z); bush.rotation.y = rand(0, Math.PI*2); world.add(bush);
+}
+world.add(createFlowers(600));
+world.add(createGrass(2200));
+
+const cloudGroup = new THREE.Group();
+for (let i = 0; i < 7; i++) {
+  const cl = createCloud();
+  cl.position.set(rand(-120,120), rand(35,55), rand(-120,120));
+  cl.userData.speed = rand(0.6, 1.5); cloudGroup.add(cl);
+}
+scene.add(cloudGroup);
+const fireflies = createFireflies(100);
+world.add(fireflies);
+
+/* =====================================================================
+   PLAYER
+   ===================================================================== */
+function createPlayer() {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.35, 0.5, 4, 12), new THREE.MeshStandardMaterial({ color: 0x5aaee0, flatShading: true, roughness: 0.7 }));
+  body.position.y = 0.7; body.castShadow = true; g.add(body);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 12), new THREE.MeshStandardMaterial({ color: 0xffe0bd, flatShading: true, roughness: 0.8 }));
+  head.position.y = 1.45; head.castShadow = true; g.add(head);
+  for (const x of [-0.16, 0.16]) {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 10), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+    eye.position.set(x, 1.52, 0.33); g.add(eye);
+    const p = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), new THREE.MeshStandardMaterial({ color: 0x1a1a2a }));
+    p.position.set(x, 1.52, 0.4); g.add(p);
+    const sh = new THREE.Mesh(new THREE.SphereGeometry(0.022, 6, 4), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    sh.position.set(x + 0.018, 1.545, 0.44); g.add(sh);
+  }
+  const hat = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.45, 10), new THREE.MeshStandardMaterial({ color: 0xffd93d, flatShading: true }));
+  hat.position.y = 1.85; hat.castShadow = true; g.add(hat);
+  const hatBall = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), new THREE.MeshStandardMaterial({ color: 0xff6b9d }));
+  hatBall.position.y = 2.1; g.add(hatBall);
+  const armMat = new THREE.MeshStandardMaterial({ color: 0xffe0bd, flatShading: true });
+  const leftArm = new THREE.Group();
+  const la = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.35, 4, 8), armMat);
+  la.position.y = -0.2; la.castShadow = true; leftArm.add(la); leftArm.position.set(-0.42, 1.0, 0); g.add(leftArm);
+  const rightArm = new THREE.Group();
+  const ra = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.35, 4, 8), armMat);
+  ra.position.y = -0.2; ra.castShadow = true; rightArm.add(ra); rightArm.position.set(0.42, 1.0, 0); g.add(rightArm);
+  const legMat = new THREE.MeshStandardMaterial({ color: 0x3a5a8a, flatShading: true });
+  const leftLeg = new THREE.Group();
+  const ll = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.25, 4, 8), legMat);
+  ll.position.y = -0.18; ll.castShadow = true; leftLeg.add(ll); leftLeg.position.set(-0.16, 0.4, 0); g.add(leftLeg);
+  const rightLeg = new THREE.Group();
+  const rl = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.25, 4, 8), legMat);
+  rl.position.y = -0.18; rl.castShadow = true; rightLeg.add(rl); rightLeg.position.set(0.16, 0.4, 0); g.add(rightLeg);
+  g.userData = { body, head, leftArm, rightArm, leftLeg, rightLeg };
+  return g;
+}
+
+const player = createPlayer();
+player.position.set(0, getGroundY(0, 12), 12);
+player.rotation.y = Math.PI;
+world.add(player);
+
+/* =====================================================================
+   SPRITES / MARKERS
+   ===================================================================== */
+function createEmojiSprite(emoji, scale = 1.4) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256; canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+  ctx.font = '200px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(emoji, 128, 140);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+  sprite.scale.set(scale, scale, 1);
+  return sprite;
+}
+
+function createLabelSprite(text, w = 1.4, h = 0.45) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512; canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = 'rgba(255,255,255,0.92)';
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(0, 20, 512, 88, 20);
+  else ctx.rect(0, 20, 512, 88);
+  ctx.fill();
+  ctx.fillStyle = '#2a4a2a';
+  ctx.font = 'bold 60px Trebuchet MS, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, 256, 64);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+  sprite.scale.set(w, h, 1);
+  return sprite;
+}
+
+function createMarker(char, colorHex) {
+  const cnv = document.createElement('canvas');
+  cnv.width = 128; cnv.height = 128;
+  const ctx = cnv.getContext('2d');
+  ctx.font = 'bold 110px Trebuchet MS, Arial, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 12; ctx.strokeText(char, 64, 68);
+  ctx.fillStyle = '#' + colorHex.toString(16).padStart(6, '0');
+  ctx.fillText(char, 64, 68);
+  const tex = new THREE.CanvasTexture(cnv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false }));
+  sprite.scale.set(0.9, 0.9, 1); sprite.renderOrder = 999;
+  return sprite;
+}
+
+function setMarker(target, char, colorHex) {
+  if (target.userData.marker) {
+    target.remove(target.userData.marker);
+    const m = target.userData.marker;
+    if (m.material.map) m.material.map.dispose();
+    m.material.dispose(); target.userData.marker = null;
+  }
+  if (!char) return;
+  const m = createMarker(char, colorHex);
+  m.position.y = 2.5; target.add(m); target.userData.marker = m;
+}
+
+/* =====================================================================
+   NPC FACTORY
+   ===================================================================== */
+function createNPC(type, primaryColor) {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.35, 0.5, 4, 12), new THREE.MeshStandardMaterial({ color: primaryColor, flatShading: true, roughness: 0.7 }));
+  body.position.y = 0.7; body.castShadow = true; g.add(body);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.38, 16, 12), new THREE.MeshStandardMaterial({ color: 0xffe0bd, flatShading: true }));
+  head.position.y = 1.4; head.castShadow = true; g.add(head);
+  for (const x of [-0.14, 0.14]) {
+    const e = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+    e.position.set(x, 1.45, 0.32); g.add(e);
+    const p = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), new THREE.MeshStandardMaterial({ color: 0x1a1a2a }));
+    p.position.set(x, 1.45, 0.39); g.add(p);
+  }
+  if (type === 'master') {
+    const hatMat = new THREE.MeshStandardMaterial({ color: 0x4a9ee0, flatShading: true });
+    const hb = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.1, 12), hatMat);
+    hb.position.y = 1.7; hb.castShadow = true; g.add(hb);
+    const nb = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), hatMat);
+    nb.position.set(0.08, 1.88, 0); g.add(nb);
+    const ns = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.32, 4), hatMat);
+    ns.position.set(0.17, 1.98, 0); g.add(ns);
+  } else if (type === 'baker') {
+    const hatMat = new THREE.MeshStandardMaterial({ color: 0xffffff, flatShading: true });
+    const cb = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.38, 0.25, 12), hatMat);
+    cb.position.y = 1.76; cb.castShadow = true; g.add(cb);
+    const ct = new THREE.Mesh(new THREE.SphereGeometry(0.27, 12, 8), hatMat);
+    ct.position.y = 1.97; ct.castShadow = true; g.add(ct);
+  } else if (type === 'artist') {
+    const beretMat = new THREE.MeshStandardMaterial({ color: 0xd94a7a, flatShading: true });
+    const beret = new THREE.Mesh(new THREE.SphereGeometry(0.4, 12, 8, 0, Math.PI*2, 0, Math.PI/2), beretMat);
+    beret.position.y = 1.66; beret.scale.y = 0.5; g.add(beret);
+    const bb = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 4), beretMat);
+    bb.position.y = 1.82; g.add(bb);
+  }
+  return g;
+}
+
+function createCollectibleObject(type) {
+  const group = new THREE.Group();
+  let color = 0xffffff, geometry = null;
+  if (type === 'stone') { color = 0x7fd0ff; geometry = new THREE.OctahedronGeometry(0.32, 0); }
+  else if (type === 'flour') { color = 0xffffff; geometry = new THREE.SphereGeometry(0.3, 10, 8); }
+  else if (type === 'egg') { color = 0xffd93d; geometry = new THREE.SphereGeometry(0.27, 12, 8); }
+  else if (type === 'milk') { color = 0xe8e8ff; geometry = new THREE.CylinderGeometry(0.2, 0.24, 0.45, 10); }
+  else if (type === 'paint_red') { color = 0xff3a3a; geometry = new THREE.SphereGeometry(0.28, 12, 8); }
+  else if (type === 'paint_green') { color = 0x3aff3a; geometry = new THREE.SphereGeometry(0.28, 12, 8); }
+  else if (type === 'paint_blue') { color = 0x3a3aff; geometry = new THREE.SphereGeometry(0.28, 12, 8); }
+  const mat = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.6, metalness: 0.3, roughness: 0.3, flatShading: true });
+  let mesh;
+  if (type === 'key') {
+    mesh = new THREE.Group();
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.5, 6), mat);
+    shaft.rotation.z = Math.PI/2; mesh.add(shaft);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.04, 8, 12), mat);
+    ring.position.x = -0.32; mesh.add(ring);
+    const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.15, 0.06), mat);
+    tooth.position.set(0.2, -0.1, 0); mesh.add(tooth);
+    mesh.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    color = 0xffd93d;
+  } else {
+    mesh = new THREE.Mesh(geometry, mat); mesh.castShadow = true;
+  }
+  group.add(mesh);
+  const glow = new THREE.Mesh(new THREE.SphereGeometry(0.6, 12, 8), new THREE.MeshBasicMaterial({
+    color, transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending, depthWrite: false,
+  }));
+  group.add(glow);
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 5, 10, 1, true), new THREE.MeshBasicMaterial({
+    color, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+  }));
+  beam.position.y = 3.0; group.add(beam);
+  group.userData = { mesh, glow, color, type };
+  return group;
+}
+
+/* =====================================================================
+   QUEST DATA
+   ===================================================================== */
+const questData = {
+  master: {
+    npcName: 'Мастер Пип', npcAvatar: NPC_AVATARS.master, npcPos: [-11, 7], npcRotation: Math.atan2(11, -7),
+    npcColor: 0x4a9ee0, npcType: 'master',
+    items: [{ type: 'stone', pos: [-19, 5] }, { type: 'stone', pos: [-8, 14] }, { type: 'stone', pos: [-13, 4] }],
+    needed: 3,
+    dialogIntro: [
+      { speaker: 'Мастер Пип', avatar: NPC_AVATARS.master, text: 'Ой! Я потерял волшебные звуковые камешки!' },
+      { speaker: 'Мастер Пип', avatar: NPC_AVATARS.master, text: 'Найди 3 камешка вокруг дома!' },
+    ],
+    dialogActive: [{ speaker: 'Мастер Пип', avatar: NPC_AVATARS.master, text: 'Ищи вокруг!' }],
+    dialogComplete: [{ speaker: 'Мастер Пип', avatar: NPC_AVATARS.master, text: 'Все нашёл! Спасибо!' }],
+    dialogDone: [{ speaker: 'Мастер Пип', avatar: NPC_AVATARS.master, text: 'Спасибо!' }],
+    magicItem: '🎵 Колокольчик',
+  },
+  baker: {
+    npcName: 'Пекарь Пыш', npcAvatar: NPC_AVATARS.baker, npcPos: [11.5, 8.5], npcRotation: Math.atan2(-11.5, -8.5),
+    npcColor: 0xffb13d, npcType: 'baker',
+    items: [{ type: 'flour', pos: [18, 6] }, { type: 'egg', pos: [17, 14] }, { type: 'milk', pos: [20, 10] }],
+    needed: 3,
+    dialogIntro: [
+      { speaker: 'Пекарь Пыш', avatar: NPC_AVATARS.baker, text: 'Пропали мука, яйцо и молоко!' },
+      { speaker: 'Пекарь Пыш', avatar: NPC_AVATARS.baker, text: 'Найди их вокруг дома!' },
+    ],
+    dialogActive: [{ speaker: 'Пекарь Пыш', avatar: NPC_AVATARS.baker, text: 'Ищи вокруг!' }],
+    dialogComplete: [{ speaker: 'Пекарь Пыш', avatar: NPC_AVATARS.baker, text: 'Ура! Спасибо!' }],
+    dialogDone: [{ speaker: 'Пекарь Пыш', avatar: NPC_AVATARS.baker, text: 'Пирог в печи!' }],
+    magicItem: '🥧 Чудо-пирог',
+  },
+  artist: {
+    npcName: 'Художник Кисточка', npcAvatar: NPC_AVATARS.artist, npcPos: [6, -12], npcRotation: Math.atan2(-6, 12),
+    npcColor: 0xd94a7a, npcType: 'artist',
+    items: [{ type: 'paint_red', pos: [14, -9] }, { type: 'paint_green', pos: [8, -18] }, { type: 'paint_blue', pos: [16, -15] }],
+    needed: 3,
+    dialogIntro: [
+      { speaker: 'Художник Кисточка', avatar: NPC_AVATARS.artist, text: 'Краски разбежались!' },
+      { speaker: 'Художник Кисточка', avatar: NPC_AVATARS.artist, text: 'Помоги их найти!' },
+    ],
+    dialogActive: [{ speaker: 'Художник Кисточка', avatar: NPC_AVATARS.artist, text: 'Ищи капли!' }],
+    dialogComplete: [{ speaker: 'Художник Кисточка', avatar: NPC_AVATARS.artist, text: 'Все три! Ура!' }],
+    dialogDone: [{ speaker: 'Художник Кисточка', avatar: NPC_AVATARS.artist, text: 'Радуга готова!' }],
+    magicItem: '🎨 Радужная кисть',
+  },
+  locked: {
+    npcName: 'Волшебная дверь', npcAvatar: NPC_AVATARS.door,
+    items: [{ type: 'key', pos: [8, 0] }], needed: 1,
+    dialogIntro: [
+      { speaker: 'Волшебная дверь', avatar: NPC_AVATARS.door, text: 'Меня закрыли на замок!' },
+      { speaker: 'Волшебная дверь', avatar: NPC_AVATARS.door, text: 'Найди золотой ключ — он у колодца!' },
+    ],
+    dialogActive: [{ speaker: 'Волшебная дверь', avatar: NPC_AVATARS.door, text: 'Ключ у колодца.' }],
+    dialogComplete: [{ speaker: 'Волшебная дверь', avatar: NPC_AVATARS.door, text: 'Ключ подошёл!' }],
+    dialogDone: [{ speaker: 'Волшебная дверь', avatar: NPC_AVATARS.door, text: 'Иди к Кристаллу!' }],
+    magicItem: '🗝️ Золотой ключ',
+  },
+};
+
+/* =====================================================================
+   NPCs
+   ===================================================================== */
+const npcObjects = {};
+const guideNPC = new THREE.Group();
+{
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.38, 0.55, 4, 12), new THREE.MeshStandardMaterial({ color: 0x9f7fff, flatShading: true, roughness: 0.7 }));
+  body.position.y = 0.75; body.castShadow = true; guideNPC.add(body);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 12), new THREE.MeshStandardMaterial({ color: 0xffe0bd, flatShading: true }));
+  head.position.y = 1.5; head.castShadow = true; guideNPC.add(head);
+  for (const x of [-0.15, 0.15]) {
+    const e = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+    e.position.set(x, 1.55, 0.34); guideNPC.add(e);
+    const p = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), new THREE.MeshStandardMaterial({ color: 0x1a1a2a }));
+    p.position.set(x, 1.55, 0.41); guideNPC.add(p);
+  }
+  const wingMat = new THREE.MeshStandardMaterial({ color: 0xe0d0ff, flatShading: true, transparent: true, opacity: 0.85, side: THREE.DoubleSide });
+  const wl = new THREE.Mesh(new THREE.CircleGeometry(0.3, 12), wingMat);
+  wl.position.set(-0.4, 1.0, -0.25); wl.rotation.y = 0.6; guideNPC.add(wl);
+  const wr = new THREE.Mesh(new THREE.CircleGeometry(0.3, 12), wingMat);
+  wr.position.set(0.4, 1.0, -0.25); wr.rotation.y = -0.6; guideNPC.add(wr);
+  const tuftMat = new THREE.MeshStandardMaterial({ color: 0x9f7fff, flatShading: true });
+  for (const x of [-0.2, 0.2]) {
+    const t = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.3, 6), tuftMat);
+    t.position.set(x, 1.95, 0); guideNPC.add(t);
+  }
+}
+guideNPC.position.set(-2, getGroundY(-2, 11), 11);
+guideNPC.rotation.y = Math.atan2(2, 1);
+world.add(guideNPC);
+colliders.push({ x: -2, z: 11, r: 0.6 });
+npcObjects.guide = guideNPC;
+interactables.push({ obj: guideNPC, radius: 3.0, action: () => handleGuideInteraction(), label: () => 'Спросить Совунью' });
+
+for (const id of ['master', 'baker', 'artist']) {
+  const qd = questData[id];
+  const npc = createNPC(qd.npcType, qd.npcColor);
+  npc.position.set(qd.npcPos[0], getGroundY(qd.npcPos[0], qd.npcPos[1]), qd.npcPos[1]);
+  npc.rotation.y = qd.npcRotation;
+  world.add(npc);
+  colliders.push({ x: qd.npcPos[0], z: qd.npcPos[1], r: 0.6 });
+  npcObjects[id] = npc;
+  interactables.push({
+    obj: npc, radius: 3.0,
+    action: () => handleNPCInteraction(id),
+    label: () => {
+      const q = gameState.quests[id];
+      if (q.state === 'ready') return `Вернуться к ${qd.npcName}`;
+      return `Поговорить · ${qd.npcName}`;
+    },
+  });
+}
+
+const lockedHouseObj = houseObjects[2];
+const doorMarkerGroup = new THREE.Group();
+doorMarkerGroup.position.set(-8.8, getGroundY(-8.8, -12.3), -12.3);
+world.add(doorMarkerGroup);
+
+const doorInteractPoint = new THREE.Object3D();
+doorInteractPoint.position.copy(doorMarkerGroup.position);
+world.add(doorInteractPoint);
+
+interactables.push({
+  obj: doorInteractPoint, radius: 2.6,
+  action: () => handleLockedDoorInteraction(),
+  label: () => gameState.quests.locked.state === 'ready' ? 'Открыть дверь ключом' : 'Осмотреть дверь',
+});
+
+for (const id of ['master', 'baker', 'artist']) setMarker(npcObjects[id], '!', 0xffd93d);
+setMarker(doorMarkerGroup, '!', 0xffd93d);
+
+/* =====================================================================
+   DECORATIONS
+   ===================================================================== */
+const QUEST_DECORATIONS = {
+  master: { color: 0x4a9ee0, emoji: '🎵' }, baker: { color: 0xffb13d, emoji: '🥧' },
+  artist: { color: 0xd94a7a, emoji: '🎨' }, locked: { color: 0xffd93d, emoji: '🗝️' },
+};
+const decorationsGroup = new THREE.Group();
+world.add(decorationsGroup);
+decorationsGroup.userData.children = {};
+
+function spawnQuestDecoration(questId) {
+  if (decorationsGroup.userData.children[questId]) return;
+  const config = QUEST_DECORATIONS[questId];
+  if (!config) return;
+  const idx = Object.keys(QUEST_DECORATIONS).indexOf(questId);
+  const angle = (idx / 4) * Math.PI * 2 + Math.PI / 4;
+  const x = Math.cos(angle) * 4, z = Math.sin(angle) * 4;
+  const group = new THREE.Group();
+  group.position.set(x, getGroundY(x, z), z);
+  const pedestal = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.5, 0.6, 0.35, 8),
+    new THREE.MeshStandardMaterial({ color: config.color, emissive: config.color, emissiveIntensity: 0.5, flatShading: true })
+  );
+  pedestal.position.y = 0.17; pedestal.castShadow = true; pedestal.receiveShadow = true;
+  group.add(pedestal);
+  const sprite = createEmojiSprite(config.emoji, 1.2);
+  sprite.position.y = 1.3;
+  group.add(sprite);
+  group.userData.sprite = sprite;
+  const light = new THREE.PointLight(config.color, 1.2, 6, 2);
+  light.position.y = 1.2;
+  group.add(light);
+  decorationsGroup.add(group);
+  decorationsGroup.userData.children[questId] = { group, sprite };
+}
+
+/* =====================================================================
+   DIALOG
+   ===================================================================== */
+const dialogState = { open: false, queue: [], index: 0, onComplete: null };
+const dialogOverlay = document.getElementById('dialog-overlay');
+const dialogBackdrop = document.getElementById('dialog-backdrop');
+const dialogAvatarEl = document.getElementById('dialog-avatar');
+const dialogNameTextEl = document.getElementById('dialog-name-text');
+const dialogTextEl = document.getElementById('dialog-text');
+const dialogProgressEl = document.getElementById('dialog-progress');
+const dialogNextBtn = document.getElementById('dialog-next');
+
+function showDialog(speaker, lines, onComplete) {
+  dialogState.open = true; dialogState.queue = lines; dialogState.index = 0;
+  dialogState.onComplete = onComplete || null;
+  controlsLocked = true;
+  joystickMove.x = 0; joystickMove.z = 0;
+  joystickEl.classList.remove('show');
+  promptEl.classList.remove('show');
+  dialogOverlay.classList.add('show'); dialogBackdrop.classList.add('show');
+  AudioEngine.interact();
+  updateDialogUI();
+}
+function updateDialogUI() {
+  const cur = dialogState.queue[dialogState.index];
+  if (!cur) return;
+  dialogAvatarEl.textContent = cur.avatar || '💬';
+  dialogNameTextEl.textContent = cur.speaker;
+  dialogTextEl.textContent = cur.text;
+  dialogProgressEl.textContent = dialogState.queue.length > 1 ? `${dialogState.index + 1} / ${dialogState.queue.length}` : '';
+  dialogNextBtn.textContent = dialogState.index >= dialogState.queue.length - 1 ? 'Готово ✓' : 'Далее ▶';
+}
+function advanceDialog() {
+  if (!dialogState.open) return;
+  dialogState.index++;
+  if (dialogState.index >= dialogState.queue.length) closeDialog();
+  else updateDialogUI();
+}
+function closeDialog() {
+  dialogState.open = false;
+  dialogOverlay.classList.remove('show'); dialogBackdrop.classList.remove('show');
+  const cb = dialogState.onComplete;
+  dialogState.onComplete = null; dialogState.queue = []; dialogState.index = 0;
+  controlsLocked = false;
+  if (cb) setTimeout(cb, 50);
+}
+dialogNextBtn.addEventListener('click', e => { e.stopPropagation(); advanceDialog(); });
+dialogBackdrop.addEventListener('click', e => { e.stopPropagation(); advanceDialog(); });
+
+/* =====================================================================
+   SPEECH TASKS
+   ===================================================================== */
+function openSpeechModal(html) {
+  document.getElementById('speech-panel').innerHTML = html;
+  document.getElementById('speech-overlay').classList.add('show');
+  controlsLocked = true;
+  joystickMove.x = 0; joystickMove.z = 0;
+  joystickEl.classList.remove('show');
+  promptEl.classList.remove('show');
+  AudioEngine.interact();
+}
+function closeSpeechModal() {
+  document.getElementById('speech-overlay').classList.remove('show');
+  controlsLocked = false;
+}
+function runSpeechTask(st, onComplete) {
+  switch (st.type) {
+    case 'find3d': return runFind3dTask(st.config, onComplete);
+    case 'helpCollect': return runHelpCollectTask(st.config, onComplete);
+    case 'chooseCard': return runChooseCardTask(st.config, onComplete);
+    case 'oddOneOut': return runOddOneOutTask(st.config, onComplete);
+    case 'soundPosition': return runSoundPositionTask(st.config, onComplete);
+    case 'makeSentence': return runMakeSentenceTask(st.config, onComplete);
+    default: onComplete();
+  }
+}
+
+function runFind3dTask(config, onComplete) {
+  const targetCount = config.targetCount || 3;
+  const allWords = [...WORDS_R.beginning, ...WORDS_R.middle];
+  const correctWords = shuffle(allWords).slice(0, targetCount + 1);
+  const distractors = shuffle([...DISTRACTOR_WORDS]).slice(0, 2);
+  spawn3dTask(correctWords, distractors, 'find3d', targetCount, null, onComplete);
+}
+function runHelpCollectTask(config, onComplete) {
+  const shoppingList = config.shoppingList.map(w => w.toLowerCase());
+  const allWords = [...WORDS_R.beginning, ...WORDS_R.middle];
+  let correctWords = shoppingList.map(w => allWords.find(x => x.word.toLowerCase() === w)).filter(Boolean);
+  if (correctWords.length < shoppingList.length) {
+    const extra = shuffle(allWords.filter(w => !shoppingList.includes(w.word.toLowerCase())));
+    correctWords = correctWords.concat(extra.slice(0, shoppingList.length - correctWords.length));
+  }
+  const distractors = shuffle(allWords.filter(w => !shoppingList.includes(w.word.toLowerCase()))).slice(0, 3);
+  spawn3dTask(correctWords, distractors, 'helpCollect', correctWords.length, shoppingList, onComplete);
+}
+
+function spawn3dTask(correctWords, distractorWords, type, needed, shoppingList, onComplete) {
+  const items = [];
+  const playerPos = player.position.clone();
+  const allToSpawn = [
+    ...correctWords.map(w => ({ word: w, isCorrect: true })),
+    ...distractorWords.map(w => ({ word: w, isCorrect: false })),
+  ];
+  const positions = [];
+  for (let i = 0; i < allToSpawn.length; i++) {
+    const angle = (i / allToSpawn.length) * Math.PI * 2 + Math.random() * 0.3;
+    const dist = 4 + Math.random() * 3;
+    positions.push({ x: playerPos.x + Math.cos(angle) * dist, z: playerPos.z + Math.sin(angle) * dist });
+  }
+  allToSpawn.forEach((entry, i) => {
+    const pos = positions[i];
+    const sprite = createEmojiSprite(entry.word.emoji, 1.4);
+    sprite.position.set(pos.x, getGroundY(pos.x, pos.z) + 1.5, pos.z);
+    world.add(sprite);
+    const label = createLabelSprite(entry.word.word, 1.4, 0.45);
+    label.position.copy(sprite.position); label.position.y -= 1.2;
+    world.add(label);
+    // Sparkles at spawn
+    createBurst(sprite.position.clone(), 0xffd93d);
+    items.push({
+      word: entry.word.word, isCorrect: entry.isCorrect,
+      sprite, label, baseY: sprite.position.y,
+      phase: Math.random() * Math.PI * 2, collected: false, lastAttempt: -10,
+    });
+  });
+  activeSpeechTask = { active: true, type, items, correctCollected: 0, needed, shoppingList, onComplete };
+  document.getElementById('hud-speech').classList.add('show');
+  updateSpeechTaskHud(activeSpeechTask);
+  // Sparkle around player
+  createBurst(player.position.clone().add(new THREE.Vector3(0, 2, 0)), 0x7fd0ff);
+}
+
+function updateSpeechTaskHud(task) {
+  const el = document.getElementById('hud-speech');
+  if (task.type === 'find3d') el.innerHTML = `🔍 <b>${task.correctCollected} / ${task.needed}</b>`;
+  else if (task.type === 'helpCollect') {
+    el.innerHTML = '🛒 ' + task.shoppingList.map(word => {
+      const found = task.items.some(i => i.word === word && i.collected);
+      return found ? `<span class="check">✓${word}</span>` : `<span class="empty">○${word}</span>`;
+    }).join(' ');
+  }
+}
+
+function updateSpeech3dTask(dt, elapsed) {
+  if (!activeSpeechTask || !activeSpeechTask.active) return;
+  const task = activeSpeechTask;
+  for (const item of task.items) {
+    if (item.collected) continue;
+    const bob = Math.sin(elapsed * 2 + item.phase) * 0.15;
+    item.sprite.position.y = item.baseY + bob;
+    if (item.label) item.label.position.y = item.baseY + bob - 1.2;
+    const dx = player.position.x - item.sprite.position.x;
+    const dz = player.position.z - item.sprite.position.z;
+    if (dx*dx + dz*dz < 2.25) {
+      if (item.isCorrect) collectSpeechItem(item, task);
+      else if (elapsed - item.lastAttempt > 2) {
+        item.lastAttempt = elapsed;
+        AudioEngine.wrong();
+        if (task.type === 'find3d') showNotification(`"${item.word}" — нет звука [Р]! Попробуй другое!`);
+        else showNotification('Это не из списка! Смотри подсказку вверху.');
+      }
+    }
+  }
+}
+
+function collectSpeechItem(item, task) {
+  item.collected = true;
+  task.correctCollected++;
+  AudioEngine.correct();
+  grantReward('coin', 1);
+  createBurst(item.sprite.position.clone(), 0xffd93d);
+  world.remove(item.sprite);
+  if (item.label) world.remove(item.label);
+  item.sprite.material.map.dispose();
+  item.sprite.material.dispose();
+  if (item.label) { item.label.material.map.dispose(); item.label.material.dispose(); }
+  updateSpeechTaskHud(task);
+  if (task.correctCollected >= task.needed) finishSpeech3dTask(task);
+}
+function finishSpeech3dTask(task) {
+  task.active = false;
+  for (const item of task.items) {
+    if (!item.collected) { world.remove(item.sprite); if (item.label) world.remove(item.label); }
+  }
+  document.getElementById('hud-speech').classList.remove('show');
+  activeSpeechTask = null;
+  grantReward('star', 1);
+  setTimeout(() => { if (task.onComplete) task.onComplete(); }, 700);
+}
+
+function runChooseCardTask(config, onComplete) {
+  const totalRounds = config.rounds || 3;
+  let round = 0;
+  const allCorrect = [...WORDS_R.beginning, ...WORDS_R.middle];
+  function nextRound() {
+    if (round >= totalRounds) { grantReward('star', 1); closeSpeechModal(); setTimeout(onComplete, 300); return; }
+    round++;
+    const correct = pick(allCorrect);
+    const distractors = shuffle([...DISTRACTOR_WORDS]).slice(0, 3);
+    const options = shuffle([correct, ...distractors]);
+    const correctIndex = options.indexOf(correct);
+    openSpeechModal(`
+      <div class="speech-title">🎨 Задание Кисточки</div>
+      <div class="speech-progress">${round} / ${totalRounds}</div>
+      <div class="speech-instruction">Найди картинку, в названии которой есть звук [Р]</div>
+      <div class="speech-grid">
+        ${options.map((o, i) => `<button class="speech-card" data-index="${i}"><div class="speech-emoji">${o.emoji}</div><div class="speech-word">${o.word}</div></button>`).join('')}
+      </div>
+      <button class="speech-hint-btn" id="hint-btn">💡 Подсказка</button>
+    `);
+    document.querySelectorAll('.speech-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const idx = parseInt(card.dataset.index);
+        if (idx === correctIndex) {
+          card.classList.add('correct');
+          AudioEngine.correct();
+          grantReward('coin', 1);
+          setTimeout(nextRound, 800);
+        } else {
+          card.classList.add('wrong');
+          AudioEngine.wrong();
+          showNotification('Подумай! Есть ли тут [Р]?');
+          setTimeout(() => card.classList.remove('wrong'), 500);
+        }
+      });
+    });
+    document.getElementById('hint-btn').addEventListener('click', () => {
+      AudioEngine.interact();
+      const c = document.querySelectorAll('.speech-card')[correctIndex];
+      c.classList.add('hint');
+      setTimeout(() => c.classList.remove('hint'), 2500);
+    });
+  }
+  nextRound();
+}
+
+function runOddOneOutTask(config, onComplete) {
+  const totalRounds = config.rounds || 3;
+  let round = 0;
+  const allCorrect = [...WORDS_R.beginning, ...WORDS_R.middle];
+  function nextRound() {
+    if (round >= totalRounds) { grantReward('star', 1); closeSpeechModal(); setTimeout(onComplete, 300); return; }
+    round++;
+    const withSound = shuffle(allCorrect).slice(0, 3);
+    const withoutSound = pick(DISTRACTOR_WORDS);
+    const options = shuffle([...withSound, withoutSound]);
+    const correctIndex = options.indexOf(withoutSound);
+    openSpeechModal(`
+      <div class="speech-title">🚪 Задание Двери</div>
+      <div class="speech-progress">${round} / ${totalRounds}</div>
+      <div class="speech-instruction">Найди слово без звука [Р]</div>
+      <div class="speech-grid">
+        ${options.map((o, i) => `<button class="speech-card" data-index="${i}"><div class="speech-emoji">${o.emoji}</div><div class="speech-word">${o.word}</div></button>`).join('')}
+      </div>
+      <button class="speech-hint-btn" id="hint-btn">💡 Подсказка</button>
+    `);
+    document.querySelectorAll('.speech-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const idx = parseInt(card.dataset.index);
+        if (idx === correctIndex) {
+          card.classList.add('correct');
+          AudioEngine.correct();
+          grantReward('coin', 1);
+          setTimeout(nextRound, 800);
+        } else {
+          card.classList.add('wrong');
+          AudioEngine.wrong();
+          showNotification('В этом слове есть [Р]!');
+          setTimeout(() => card.classList.remove('wrong'), 500);
+        }
+      });
+    });
+    document.getElementById('hint-btn').addEventListener('click', () => {
+      AudioEngine.interact();
+      const c = document.querySelectorAll('.speech-card')[correctIndex];
+      c.classList.add('hint');
+      setTimeout(() => c.classList.remove('hint'), 2500);
+    });
+  }
+  nextRound();
+}
+
+function runSoundPositionTask(config, onComplete) {
+  const totalRounds = config.rounds || 3;
+  let round = 0;
+  const positions = ['beginning', 'middle', 'end'];
+  function nextRound() {
+    if (round >= totalRounds) { grantReward('star', 1); closeSpeechModal(); setTimeout(onComplete, 300); return; }
+    round++;
+    const targetPos = positions[(round - 1) % 3];
+    const words = WORDS_R[targetPos];
+    if (!words || words.length === 0) { nextRound(); return; }
+    const word = pick(words);
+    const rIdx = word.word.toLowerCase().indexOf('р');
+    if (rIdx < 0) { nextRound(); return; }
+    const before = word.word.slice(0, rIdx);
+    const rLetter = word.word.slice(rIdx, rIdx + 1);
+    const after = word.word.slice(rIdx + 1);
+    openSpeechModal(`
+      <div class="speech-title">💎 Задание Кристалла</div>
+      <div class="speech-progress">${round} / ${totalRounds}</div>
+      <div class="speech-instruction">Где в слове [Р]?</div>
+      <div class="sound-word">${before}<span class="r-sound">${rLetter}</span>${after}</div>
+      <div class="position-row">
+        <button class="position-btn" data-pos="beginning"><div class="position-icon">⬅️</div><div class="position-label">Начало</div></button>
+        <button class="position-btn" data-pos="middle"><div class="position-icon">↔️</div><div class="position-label">Середина</div></button>
+        <button class="position-btn" data-pos="end"><div class="position-icon">➡️</div><div class="position-label">Конец</div></button>
+      </div>
+      <button class="speech-hint-btn" id="hint-btn">💡 Подсказка</button>
+    `);
+    document.querySelectorAll('.position-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.pos === targetPos) {
+          btn.classList.add('correct');
+          AudioEngine.correct();
+          grantReward('coin', 1);
+          setTimeout(nextRound, 800);
+        } else {
+          btn.classList.add('wrong');
+          AudioEngine.wrong();
+          showNotification('Послушай: р-р-р в начале, в середине или в конце?');
+          setTimeout(() => btn.classList.remove('wrong'), 500);
+        }
+      });
+    });
+    document.getElementById('hint-btn').addEventListener('click', () => {
+      AudioEngine.interact();
+      const c = document.querySelector(`[data-pos="${targetPos}"]`);
+      if (c) { c.classList.add('correct'); setTimeout(() => c.classList.remove('correct'), 2500); }
+    });
+  }
+  nextRound();
+}
+
+function runMakeSentenceTask(config, onComplete) {
+  const totalRounds = config.rounds || 3;
+  let round = 0;
+  const scenarios = shuffle([...SENTENCE_SCENARIOS]).slice(0, totalRounds);
+  function nextRound() {
+    if (round >= totalRounds) { grantReward('star', 1); closeSpeechModal(); setTimeout(onComplete, 300); return; }
+    const scenario = scenarios[round];
+    round++;
+    const options = shuffle([scenario.correct, scenario.wrong1, scenario.wrong2]);
+    const correctIndex = options.indexOf(scenario.correct);
+    openSpeechModal(`
+      <div class="speech-title">🦉 Задание Совуньи</div>
+      <div class="speech-progress">${round} / ${totalRounds}</div>
+      <div class="speech-instruction"><div style="font-size:90px;margin-bottom:12px">${scenario.emoji}</div>Выбери правильное предложение</div>
+      <div class="sentence-options">${options.map((o, i) => `<button class="sentence-btn" data-index="${i}">${o}</button>`).join('')}</div>
+      <button class="speech-hint-btn" id="hint-btn">💡 Подсказка</button>
+    `);
+    document.querySelectorAll('.sentence-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.dataset.index);
+        if (idx === correctIndex) {
+          btn.classList.add('correct');
+          AudioEngine.correct();
+          grantReward('coin', 1);
+          setTimeout(nextRound, 800);
+        } else {
+          btn.classList.add('wrong');
+          AudioEngine.wrong();
+          showNotification('Не подходит. Подумай!');
+          setTimeout(() => btn.classList.remove('wrong'), 500);
+        }
+      });
+    });
+    document.getElementById('hint-btn').addEventListener('click', () => {
+      AudioEngine.interact();
+      const c = document.querySelectorAll('.sentence-btn')[correctIndex];
+      c.classList.add('correct');
+      setTimeout(() => c.classList.remove('correct'), 2500);
+    });
+  }
+  nextRound();
+}
+
+/* =====================================================================
+   REWARD SYSTEM
+   ===================================================================== */
+function grantReward(type, amount = 1, name = '') {
+  if (type === 'star') { rewards.stars += amount; AudioEngine.star(); }
+  else if (type === 'coin') { rewards.coins += amount; AudioEngine.coin(); }
+  else if (type === 'magic') {
+    if (!rewards.magicItems.includes(name)) rewards.magicItems.push(name);
+    AudioEngine.magic();
+  }
+  showRewardFloat(type, amount);
+  updateHud();
+  saveProgress();
+}
+
+function showRewardFloat(type, amount) {
+  const icons = { star: '⭐', coin: '🪙', magic: '🎁', crystal: '💎' };
+  const el = document.createElement('div');
+  el.className = 'reward-float';
+  el.innerHTML = `<div class="reward-icon">${icons[type] || '🎁'}</div><div class="reward-text">+${amount}</div>`;
+  document.body.appendChild(el);
+  const target = document.querySelector(`[data-reward="${type}"]`);
+  const tr = target ? target.getBoundingClientRect() : { left: window.innerWidth/2, top: 60, width: 0, height: 0 };
+  el.style.left = '50%'; el.style.top = '45%';
+  el.style.transform = 'translate(-50%, -50%) scale(0.5)';
+  el.style.opacity = '0';
+  requestAnimationFrame(() => {
+    el.style.transform = 'translate(-50%, -50%) scale(1.3)';
+    el.style.opacity = '1';
+  });
+  setTimeout(() => {
+    el.style.left = (tr.left + tr.width/2) + 'px';
+    el.style.top = (tr.top + tr.height/2) + 'px';
+    el.style.transform = 'translate(-50%, -50%) scale(0.4)';
+    el.style.opacity = '0';
+  }, 500);
+  setTimeout(() => el.remove(), 1400);
+  if (target) {
+    target.classList.remove('bounce');
+    void target.offsetWidth;
+    target.classList.add('bounce');
+  }
+}
+
+function updateHud() {
+  document.querySelectorAll('.shard-slot').forEach((slot, i) => {
+    slot.classList.toggle('filled', i < gameState.shards);
+  });
+  document.getElementById('hud-stars').textContent = `⭐ ${rewards.stars}`;
+  document.getElementById('hud-coins').textContent = `🪙 ${rewards.coins}`;
+  const done = Object.values(gameState.quests).filter(q => q.state === 'done').length;
+  document.getElementById('hud-done').textContent = `✅ ${done}/4`;
+}
+
+/* =====================================================================
+   QUEST LOGIC
+   ===================================================================== */
+const activeCollectibles = [];
+const flyingShards = [];
+const bursts = [];
+const doorAnimations = [];
+let crystalBoost = 1.0;
+
+function startQuest(id) {
+  const q = gameState.quests[id];
+  if (q.state !== 'available') return;
+  q.state = 'active'; q.found = 0;
+  const qd = questData[id];
+  for (const item of qd.items) spawnCollectible(id, item);
+  setMarker(id === 'locked' ? doorMarkerGroup : npcObjects[id], null, 0);
+  updateQuestHud();
+  saveProgress();
+}
+
+function spawnCollectible(questId, itemDef) {
+  const group = createCollectibleObject(itemDef.type);
+  const x = itemDef.pos[0], z = itemDef.pos[1], y = getGroundY(x, z);
+  group.position.set(x, y, z);
+  world.add(group);
+  createBurst(group.position.clone().add(new THREE.Vector3(0, 1, 0)), group.userData.color);
+  activeCollectibles.push({
+    group, mesh: group.userData.mesh, glow: group.userData.glow,
+    questId, type: itemDef.type, color: group.userData.color,
+    baseY: y, phase: Math.random() * Math.PI * 2, collected: false,
+  });
+}
+
+function collectItem(c) {
+  if (c.collected) return;
+  c.collected = true;
+  gameState.quests[c.questId].found++;
+  grantReward('coin', 1);
+  createBurst(c.mesh.position.clone().add(new THREE.Vector3(0, 1, 0)), c.color);
+  world.remove(c.group);
+  const idx = activeCollectibles.indexOf(c);
+  if (idx >= 0) activeCollectibles.splice(idx, 1);
+  const q = gameState.quests[c.questId];
+  const qd = questData[c.questId];
+  if (q.found >= qd.needed) {
+    q.state = 'ready';
+    if (c.questId === 'locked') setMarker(doorMarkerGroup, '?', 0x4aff4a);
+    else setMarker(npcObjects[c.questId], '?', 0x4aff4a);
+    showNotification('Всё собрано! Возвращайся!');
+  } else showNotification(`Найдено: ${q.found} из ${qd.needed}`);
+  updateQuestHud();
+  saveProgress();
+}
+
+function completeQuest(id) {
+  const q = gameState.quests[id];
+  if (q.state !== 'ready') return;
+  q.state = 'done';
+  if (id === 'locked') { setMarker(doorMarkerGroup, null, 0); openLockedDoor(); }
+  else setMarker(npcObjects[id], null, 0);
+  const fromPos = id === 'locked'
+    ? new THREE.Vector3(-8.8, 1.5, -12.3)
+    : npcObjects[id].position.clone().add(new THREE.Vector3(0, 2.5, 0));
+  launchShard(fromPos);
+  grantReward('magic', 1, questData[id].magicItem);
+  spawnQuestDecoration(id);
+  updateQuestHud();
+  saveProgress();
+}
+
+function handleNPCInteraction(id) {
+  const q = gameState.quests[id];
+  const qd = questData[id];
+  const st = SPEECH_TASKS[id];
+  const npc = npcObjects[id];
+  if (npc) spawnSparklesAround(npc, 10);
+  if (q.state === 'available') showDialog(qd.npcName, qd.dialogIntro, () => startQuest(id));
+  else if (q.state === 'active') showDialog(qd.npcName, qd.dialogActive, null);
+  else if (q.state === 'ready') {
+    showDialog(qd.npcName, [
+      { speaker: qd.npcName, avatar: qd.npcAvatar, text: 'Молодец! Ты справился с первой частью!' },
+      { speaker: qd.npcName, avatar: qd.npcAvatar, text: 'А теперь задание на звук [Р]!' },
+    ], () => {
+      showDialog(qd.npcName, st.intro, () => {
+        runSpeechTask(st, () => {
+          showDialog(qd.npcName, st.successDialog, () => completeQuest(id));
+        });
+      });
+    });
+  } else showDialog(qd.npcName, qd.dialogDone, null);
+}
+
+function handleLockedDoorInteraction() {
+  const q = gameState.quests.locked;
+  const qd = questData.locked;
+  const st = SPEECH_TASKS.locked;
+  spawnSparklesAround(doorMarkerGroup, 10);
+  if (q.state === 'available') showDialog(qd.npcName, qd.dialogIntro, () => startQuest('locked'));
+  else if (q.state === 'active') showDialog(qd.npcName, qd.dialogActive, null);
+  else if (q.state === 'ready') {
+    showDialog(qd.npcName, [{ speaker: qd.npcName, avatar: qd.npcAvatar, text: 'Ключ подошёл! Но сначала проверь знания [Р]!' }], () => {
+      showDialog(qd.npcName, st.intro, () => {
+        runSpeechTask(st, () => {
+          showDialog(qd.npcName, st.successDialog, () => completeQuest('locked'));
+        });
+      });
+    });
+  } else showDialog(qd.npcName, qd.dialogDone, null);
+}
+
+function handleGuideInteraction() {
+  spawnSparklesAround(guideNPC, 8);
+  showDialog('Совунья', [{ speaker: 'Совунья', avatar: NPC_AVATARS.guide, text: getGuideHint() }], null);
+}
+
+function getGuideHint() {
+  const done = Object.values(gameState.quests).filter(q => q.state === 'done').length;
+  if (done === 4) return 'Ты настоящий герой! Иди к Кристаллу!';
+  for (const [id, q] of Object.entries(gameState.quests)) {
+    if (q.state === 'ready') {
+      if (id === 'locked') return 'Ты нашёл ключ! Возвращайся к волшебной двери!';
+      return `Возвращайся к ${questData[id].npcName}!`;
+    }
+  }
+  for (const [id, q] of Object.entries(gameState.quests)) {
+    if (q.state === 'active') {
+      return `${questData[id].npcName} ждёт! Осталось найти: ${questData[id].needed - q.found}.`;
+    }
+  }
+  return 'Поговори с жителями домов! Ищи восклицательные знаки!';
+}
+
+function updateQuestHud() {
+  let text = '';
+  for (const [id, q] of Object.entries(gameState.quests)) {
+    if (q.state === 'active') { text = `${questData[id].npcName}: ${q.found} / ${questData[id].needed}`; break; }
+    if (q.state === 'ready') { text = id === 'locked' ? 'Вернись к двери!' : `Вернись к ${questData[id].npcName}!`; break; }
+  }
+  document.getElementById('hud-quest').textContent = text;
+}
+
+function openLockedDoor() {
+  const doorHinge = lockedHouseObj.userData.door;
+  if (!doorHinge) return;
+  AudioEngine.doorOpen();
+  createBurst(new THREE.Vector3(-8.8, 1.5, -12.3), 0xffd93d);
+  doorAnimations.push({ door: doorHinge, startRot: 0, targetRot: -Math.PI / 2, t: 0, duration: 1.4 });
+}
+function updateDoors(dt) {
+  for (let i = doorAnimations.length - 1; i >= 0; i--) {
+    const a = doorAnimations[i];
+    a.t += dt / a.duration;
+    if (a.t >= 1) a.t = 1;
+    const ease = 1 - Math.pow(1 - a.t, 3);
+    a.door.rotation.y = a.startRot + (a.targetRot - a.startRot) * ease;
+    if (a.t >= 1) doorAnimations.splice(i, 1);
+  }
+}
+
+function launchShard(fromPos) {
+  const mesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), new THREE.MeshStandardMaterial({
+    color: 0xa8e0ff, emissive: 0x7fd0ff, emissiveIntensity: 1.5, flatShading: true,
+  }));
+  mesh.position.copy(fromPos);
+  world.add(mesh);
+  const flash = new THREE.PointLight(0x7fd0ff, 3, 10, 2);
+  flash.position.copy(fromPos); scene.add(flash);
+  const end = new THREE.Vector3(0, 3.4, 0);
+  const mid = fromPos.clone().lerp(end, 0.5); mid.y += 8;
+  flyingShards.push({ mesh, flash, curve: new THREE.QuadraticBezierCurve3(fromPos, mid, end), t: 0, duration: 1.7 });
+  createBurst(fromPos, 0x7fd0ff);
+}
+
+function updateFlyingShards(dt) {
+  for (let i = flyingShards.length - 1; i >= 0; i--) {
+    const s = flyingShards[i];
+    s.t += dt / s.duration;
+    if (s.t >= 1) {
+      world.remove(s.mesh); scene.remove(s.flash);
+      s.mesh.geometry.dispose(); s.mesh.material.dispose();
+      flyingShards.splice(i, 1);
+      onShardArrived();
+    } else {
+      const p = s.curve.getPoint(s.t);
+      s.mesh.position.copy(p);
+      s.mesh.rotation.y += dt * 6; s.mesh.rotation.x += dt * 4;
+      s.flash.position.copy(p);
+      s.flash.intensity = 3 * (1 - s.t * 0.3);
+    }
+  }
+}
+
+function onShardArrived() {
+  gameState.shards++;
+  crystalBoost = 1 + (gameState.shards / 4) * 1.3;
+  crystal.userData.crystal.material.emissiveIntensity = 0.7 + (gameState.shards / 4) * 1.5;
+  AudioEngine.shardArrive();
+  createBurst(new THREE.Vector3(0, 3.4, 0), 0x7fd0ff);
+  grantReward('crystal', 1);
+  updateQuestHud();
+  saveProgress();
+  if (gameState.shards >= 4) startCrystalFinale();
+  else showNotification(`Осколков у Кристалла: ${gameState.shards} из 4`);
+}
+
+function startCrystalFinale() {
+  setTimeout(() => {
+    const st = SPEECH_TASKS.crystal;
+    showDialog('Кристалл Звука', st.intro, () => {
+      runSpeechTask(st, () => {
+        showDialog('Кристалл Звука', st.successDialog, () => {
+          const gt = SPEECH_TASKS.guide;
+          showDialog('Совунья', gt.intro, () => {
+            runSpeechTask(gt, () => {
+              showDialog('Совунья', gt.successDialog, () => triggerVictory());
+            });
+          });
+        });
+      });
+    });
+  }, 1000);
+}
+
+function createBurst(pos, color) {
+  const count = 10;
+  for (let i = 0; i < count; i++) {
+    const mesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.07, 4, 3),
+      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 1 })
+    );
+    mesh.position.copy(pos); world.add(mesh);
+    const angle = (i / count) * Math.PI * 2 + rand(-0.2, 0.2);
+    const speed = 2.5 + Math.random() * 2.5;
+    bursts.push({
+      mesh,
+      vel: new THREE.Vector3(Math.cos(angle) * speed, 2.5 + Math.random() * 2.5, Math.sin(angle) * speed),
+      life: 0.8, maxLife: 0.8,
+    });
+  }
+}
+
+function spawnSparklesAround(target, count = 8) {
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 0.5 + Math.random() * 0.8;
+    const p = target.position.clone().add(new THREE.Vector3(
+      Math.cos(angle) * dist,
+      1.2 + Math.random() * 1.0,
+      Math.sin(angle) * dist
+    ));
+    const color = [0xffd93d, 0x7fd0ff, 0xff6b9d, 0x4aff4a][Math.floor(Math.random() * 4)];
+    const mesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.06, 4, 3),
+      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 1 })
+    );
+    mesh.position.copy(p); world.add(mesh);
+    bursts.push({
+      mesh,
+      vel: new THREE.Vector3(
+        (Math.random() - 0.5) * 2,
+        1 + Math.random() * 2,
+        (Math.random() - 0.5) * 2
+      ),
+      life: 0.9, maxLife: 0.9,
+    });
+  }
+}
+
+function updateBursts(dt) {
+  for (let i = bursts.length - 1; i >= 0; i--) {
+    const b = bursts[i];
+    b.life -= dt; b.vel.y -= 9 * dt;
+    b.mesh.position.addScaledVector(b.vel, dt);
+    b.mesh.material.opacity = Math.max(0, b.life / b.maxLife);
+    b.mesh.scale.setScalar(Math.max(0.3, b.life / b.maxLife));
+    if (b.life <= 0) {
+      world.remove(b.mesh);
+      b.mesh.geometry.dispose(); b.mesh.material.dispose();
+      bursts.splice(i, 1);
+    }
+  }
+}
+
+function updateCollectibles(dt, elapsed) {
+  if (controlsLocked) return;
+  for (let i = activeCollectibles.length - 1; i >= 0; i--) {
+    const c = activeCollectibles[i];
+    if (c.collected) continue;
+    c.mesh.position.y = Math.sin(elapsed * 2.2 + c.phase) * 0.15;
+    c.mesh.rotation.y += dt * 2.0;
+    if (c.glow) {
+      c.glow.position.y = c.mesh.position.y;
+      c.glow.material.opacity = 0.22 + Math.sin(elapsed * 3 + c.phase) * 0.1;
+    }
+    const dx = player.position.x - c.group.position.x;
+    const dz = player.position.z - c.group.position.z;
+    if (dx*dx + dz*dz < 2.25) collectItem(c);
+  }
+}
+
+function updateMarkers(elapsed) {
+  const bob = Math.sin(elapsed * 3) * 0.15;
+  for (const id of ['master', 'baker', 'artist'])
+    if (npcObjects[id].userData.marker)
+      npcObjects[id].userData.marker.position.y = 2.5 + bob;
+  if (doorMarkerGroup.userData.marker)
+    doorMarkerGroup.userData.marker.position.y = 2.5 + bob;
+  for (const key in decorationsGroup.userData.children) {
+    const d = decorationsGroup.userData.children[key];
+    if (d.sprite) d.sprite.position.y = 1.3 + Math.sin(elapsed * 2 + key.length) * 0.1;
+  }
+}
+
+function triggerVictory() {
+  gameState.phase = 'victory';
+  controlsLocked = true;
+  document.getElementById('hud').classList.add('hidden');
+  document.getElementById('settings-btn').classList.add('hidden');
+  AudioEngine.victory();
+  const flash = new THREE.PointLight(0xffffff, 10, 60, 2);
+  flash.position.set(0, 5, 0); scene.add(flash);
+  for (let i = 0; i < 25; i++) {
+    setTimeout(() => {
+      const p = new THREE.Vector3((Math.random()-0.5)*6, 3 + Math.random()*4, (Math.random()-0.5)*6);
+      createBurst(p, [0x7fd0ff, 0xffd93d, 0xff6b9d, 0x4aff4a][Math.floor(Math.random()*4)]);
+    }, i * 80);
+  }
+  let ft = 0;
+  const fi = setInterval(() => {
+    ft += 0.04;
+    flash.intensity = 10 * Math.max(0, 1 - ft);
+    if (ft >= 1) { clearInterval(fi); scene.remove(flash); }
+  }, 40);
+  grantReward('magic', 1, '👑 Корона Звукограда');
+  saveProgress();
+  setTimeout(() => showVictoryScreen(), 900);
+}
+
+function showVictoryScreen() {
+  const startedAt = gameState.startedAt || Date.now();
+  const elapsedMs = Date.now() - startedAt;
+  const mins = Math.floor(elapsedMs / 60000);
+  const secs = Math.floor((elapsedMs % 60000) / 1000);
+  const timeStr = `${mins}:${String(secs).padStart(2, '0')}`;
+  document.getElementById('victory-stats').innerHTML = `
+    <div class="victory-stat"><div class="victory-stat-icon">⭐</div><div class="victory-stat-value">${rewards.stars}</div><div class="victory-stat-label">Звёзд</div></div>
+    <div class="victory-stat"><div class="victory-stat-icon">🪙</div><div class="victory-stat-value">${rewards.coins}</div><div class="victory-stat-label">Монет</div></div>
+    <div class="victory-stat"><div class="victory-stat-icon">✅</div><div class="victory-stat-value">4/4</div><div class="victory-stat-label">Заданий</div></div>
+    <div class="victory-stat"><div class="victory-stat-icon">⏱</div><div class="victory-stat-value">${timeStr}</div><div class="victory-stat-label">Время</div></div>
+  `;
+  document.getElementById('victory-overlay').classList.add('show');
+}
+
+/* =====================================================================
+   GAME FLOW
+   ===================================================================== */
+let pendingSave = null;
+
+function applySave(data) {
+  rewards.stars = data.rewards?.stars || 0;
+  rewards.coins = data.rewards?.coins || 0;
+  rewards.magicItems = data.rewards?.magicItems || [];
+  gameState.shards = data.shards || 0;
+  gameState.startedAt = data.startedAt || Date.now();
+
+  for (const id of ['master', 'baker', 'artist', 'locked']) {
+    const saveQ = data.quests?.[id];
+    const q = gameState.quests[id];
+    if (!saveQ) continue;
+    if (saveQ.state === 'done') q.state = 'done';
+    else if (saveQ.state === 'ready') q.state = 'ready';
+    else q.state = 'available';
+    q.found = 0;
+  }
+
+  for (const id of ['master', 'baker', 'artist']) {
+    const q = gameState.quests[id];
+    if (q.state === 'done') { setMarker(npcObjects[id], null, 0); spawnQuestDecoration(id); }
+    else if (q.state === 'ready') setMarker(npcObjects[id], '?', 0x4aff4a);
+    else setMarker(npcObjects[id], '!', 0xffd93d);
+  }
+  const lq = gameState.quests.locked;
+  if (lq.state === 'done') {
+    setMarker(doorMarkerGroup, null, 0);
+    spawnQuestDecoration('locked');
+    const door = lockedHouseObj.userData.door;
+    if (door) door.rotation.y = -Math.PI / 2;
+  } else if (lq.state === 'ready') setMarker(doorMarkerGroup, '?', 0x4aff4a);
+  else setMarker(doorMarkerGroup, '!', 0xffd93d);
+
+  crystalBoost = 1 + (gameState.shards / 4) * 1.3;
+  crystal.userData.crystal.material.emissiveIntensity = 0.7 + (gameState.shards / 4) * 1.5;
+  updateHud();
+  updateQuestHud();
+}
+
+function showMainMenu() {
+  const save = loadProgress();
+  const contBtn = document.getElementById('btn-menu-continue');
+  const progressHint = document.getElementById('menu-progress-hint');
+  if (save) {
+    const done = Object.values(save.quests || {}).filter(q => q.state === 'done').length;
+    contBtn.style.display = 'block';
+    if (done > 0) {
+      progressHint.style.display = 'block';
+      progressHint.textContent = `📊 ${done} из 4 · ⭐ ${save.rewards?.stars || 0} · 🪙 ${save.rewards?.coins || 0}`;
+    } else progressHint.style.display = 'none';
+  } else {
+    contBtn.style.display = 'none';
+    progressHint.style.display = 'none';
+  }
+  createMenuBubbles();
+  document.getElementById('menu').classList.add('show');
+}
+
+function createMenuBubbles() {
+  const container = document.getElementById('menu-bubbles');
+  if (container.dataset.filled) return;
+  container.dataset.filled = '1';
+  for (let i = 0; i < 15; i++) {
+    const b = document.createElement('div');
+    b.className = 'menu-bubble';
+    const size = 20 + Math.random() * 60;
+    b.style.width = size + 'px'; b.style.height = size + 'px';
+    b.style.left = Math.random() * 100 + '%';
+    b.style.animationDelay = (Math.random() * 10) + 's';
+    b.style.animationDuration = (8 + Math.random() * 8) + 's';
+    container.appendChild(b);
+  }
+}
+
+function ensureAudio() {
+  AudioEngine.init();
+  AudioEngine.resume();
+}
+
+function startGame() {
+  document.getElementById('menu').classList.remove('show');
+  document.getElementById('hud').classList.remove('hidden');
+  document.getElementById('settings-btn').classList.remove('hidden');
+  gameStarted = true;
+  gameState.startedAt = Date.now();
+  AudioEngine.startMusic();
+  showDialog('Совунья', [
+    { speaker: 'Совунья', avatar: NPC_AVATARS.guide, text: 'Здравствуй! Я Совунья, хранительница Звукограда.' },
+    { speaker: 'Совунья', avatar: NPC_AVATARS.guide, text: 'Кристалл Звука погас. Помоги жителям и собери осколки!' },
+    { speaker: 'Совунья', avatar: NPC_AVATARS.guide, text: 'Иди к домам! У каждого есть задание на звук [Р]!' },
+    { speaker: 'Совунья', avatar: NPC_AVATARS.guide, text: 'За правильные ответы — монетки и звёзды. Собирай их!' },
+    { speaker: 'Совунья', avatar: NPC_AVATARS.guide, text: 'Застрянешь — подойди ко мне, подскажу.' },
+  ], null);
+}
+
+function continueGame() {
+  const save = loadProgress();
+  if (!save) { startGame(); return; }
+  applySave(save);
+  document.getElementById('menu').classList.remove('show');
+  document.getElementById('hud').classList.remove('hidden');
+  document.getElementById('settings-btn').classList.remove('hidden');
+  gameStarted = true;
+  AudioEngine.startMusic();
+  showNotification('С возвращением в Звукоград!');
+}
+
+function showContinueDialog() {
+  const save = loadProgress();
+  if (!save) { startGame(); return; }
+  const done = Object.values(save.quests || {}).filter(q => q.state === 'done').length;
+  document.getElementById('continue-stats').innerHTML = `
+    <div style="background:#fff8e0;border:3px solid #ffd93d;border-radius:14px;padding:14px;text-align:center;">
+      <div style="font-size:14px;color:#a87a20;font-weight:bold;margin-bottom:8px;">Твой прогресс</div>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;font-size:15px;color:#5a3a00;">
+        <span>✅ ${done}/4</span><span>⭐ ${save.rewards?.stars || 0}</span><span>🪙 ${save.rewards?.coins || 0}</span>
+      </div>
+    </div>
+  `;
+  document.getElementById('continue-overlay').classList.add('show');
+}
+
+/* =====================================================================
+   UI WIRING
+   ===================================================================== */
+document.getElementById('btn-menu-play').addEventListener('click', () => {
+  ensureAudio();
+  const save = loadProgress();
+  if (save) showContinueDialog();
+  else startGame();
+});
+document.getElementById('btn-menu-continue').addEventListener('click', () => { ensureAudio(); continueGame(); });
+document.getElementById('btn-menu-settings').addEventListener('click', () => {
+  ensureAudio();
+  document.getElementById('settings-overlay').classList.add('show');
+});
+document.getElementById('btn-continue').addEventListener('click', () => {
+  ensureAudio();
+  document.getElementById('continue-overlay').classList.remove('show');
+  continueGame();
+});
+document.getElementById('btn-new').addEventListener('click', () => {
+  document.getElementById('continue-overlay').classList.remove('show');
+  clearProgress();
+  pendingSave = null;
+  resetGameState();
+  startGame();
+});
+document.getElementById('settings-btn').addEventListener('click', () => {
+  ensureAudio();
+  document.getElementById('settings-overlay').classList.add('show');
+});
+document.getElementById('settings-close').addEventListener('click', () => {
+  document.getElementById('settings-overlay').classList.remove('show');
+});
+document.getElementById('settings-back').addEventListener('click', () => {
+  document.getElementById('settings-overlay').classList.remove('show');
+});
+document.getElementById('set-sfx').addEventListener('input', (e) => {
+  settings.sfx = parseInt(e.target.value);
+  saveSettings();
+  if (AudioEngine.ready()) AudioEngine.updateVolumes();
+});
+document.getElementById('set-music').addEventListener('input', (e) => {
+  settings.music = parseInt(e.target.value);
+  saveSettings();
+  if (AudioEngine.ready()) AudioEngine.updateVolumes();
+});
+document.querySelectorAll('.toggle-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.toggle-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    settings.font = b.dataset.font;
+    applyFontSize(settings.font);
+    saveSettings();
+  });
+});
+document.getElementById('settings-reset').addEventListener('click', () => {
+  if (confirm('Начать игру заново? Весь прогресс будет потерян.')) {
+    clearProgress();
+    location.reload();
+  }
+});
+document.getElementById('btn-victory-replay').addEventListener('click', () => {
+  clearProgress();
+  location.reload();
+});
+document.getElementById('btn-victory-menu').addEventListener('click', () => {
+  document.getElementById('victory-overlay').classList.remove('show');
+  showMainMenu();
+  document.getElementById('hud').classList.add('hidden');
+  document.getElementById('settings-btn').classList.add('hidden');
+});
+
+function resetGameState() {
+  gameState.shards = 0;
+  gameState.startedAt = Date.now();
+  for (const id of ['master', 'baker', 'artist', 'locked']) {
+    gameState.quests[id].state = 'available';
+    gameState.quests[id].found = 0;
+  }
+  rewards.stars = 0; rewards.coins = 0; rewards.magicItems = [];
+  updateHud();
+  updateQuestHud();
+}
+
+/* =====================================================================
+   INPUT
+   ===================================================================== */
+const keys = { w: false, a: false, s: false, d: false, up: false, down: false, left: false, right: false };
+const joystickMove = { x: 0, z: 0 };
+
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Escape') {
+    if (!gameStarted) return;
+    if (dialogState.open) { advanceDialog(); return; }
+    const s = document.getElementById('settings-overlay');
+    if (s.classList.contains('show')) s.classList.remove('show');
+    else s.classList.add('show');
+    e.preventDefault();
+    return;
+  }
+  if (dialogState.open) {
+    if (['Space', 'Enter', 'KeyE'].includes(e.code)) { e.preventDefault(); advanceDialog(); }
+    return;
+  }
+  switch (e.code) {
+    case 'KeyW': case 'ArrowUp': keys.w = keys.up = true; break;
+    case 'KeyS': case 'ArrowDown': keys.s = keys.down = true; break;
+    case 'KeyA': case 'ArrowLeft': keys.a = keys.left = true; break;
+    case 'KeyD': case 'ArrowRight': keys.d = keys.right = true; break;
+    case 'KeyE': tryInteract(); break;
+  }
+  if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
+});
+window.addEventListener('keyup', (e) => {
+  switch (e.code) {
+    case 'KeyW': case 'ArrowUp': keys.w = keys.up = false; break;
+    case 'KeyS': case 'ArrowDown': keys.s = keys.down = false; break;
+    case 'KeyA': case 'ArrowLeft': keys.a = keys.left = false; break;
+    case 'KeyD': case 'ArrowRight': keys.d = keys.right = false; break;
+  }
+});
+window.addEventListener('blur', () => {
+  keys.w = keys.a = keys.s = keys.d = false;
+  keys.up = keys.down = keys.left = keys.right = false;
+  joystickMove.x = joystickMove.z = 0;
+});
+
+const activePointers = new Map();
+const joystickEl = document.getElementById('joystick');
+const joystickKnob = document.getElementById('joystick-knob');
+
+canvas.addEventListener('pointerdown', (e) => {
+  if (controlsLocked) return;
+  canvas.setPointerCapture(e.pointerId);
+  const isTouch = e.pointerType === 'touch';
+  const leftHalf = e.clientX < window.innerWidth / 2;
+  activePointers.set(e.pointerId, {
+    startX: e.clientX, startY: e.clientY, lastX: e.clientX, lastY: e.clientY,
+    isTouch, isJoystick: isTouch && leftHalf,
+  });
+  if (isTouch && leftHalf) {
+    joystickEl.classList.add('show');
+    joystickEl.style.left = e.clientX + 'px';
+    joystickEl.style.top = e.clientY + 'px';
+    joystickKnob.style.transform = 'translate(-50%, -50%)';
+  }
+});
+canvas.addEventListener('pointermove', (e) => {
+  const p = activePointers.get(e.pointerId);
+  if (!p || controlsLocked) return;
+  const dx = e.clientX - p.lastX;
+  const dy = e.clientY - p.lastY;
+  if (p.isJoystick) {
+    const tdx = e.clientX - p.startX, tdy = e.clientY - p.startY;
+    const maxR = 55;
+    const len = Math.sqrt(tdx*tdx + tdy*tdy);
+    const clamped = Math.min(len, maxR);
+    if (len > 0.001) {
+      joystickMove.x = (tdx/len) * (clamped/maxR);
+      joystickMove.z = (tdy/len) * (clamped/maxR);
+      joystickKnob.style.transform = `translate(calc(-50% + ${(tdx/len)*clamped}px), calc(-50% + ${(tdy/len)*clamped}px))`;
+    }
+  } else {
+    const speed = p.isTouch ? 0.008 : 0.005;
+    rig.yaw -= dx * speed;
+    rig.pitch = Math.max(CONFIG.cameraMinPitch, Math.min(CONFIG.cameraMaxPitch, rig.pitch + dy * speed));
+  }
+  p.lastX = e.clientX; p.lastY = e.clientY;
+});
+function endPointer(e) {
+  const p = activePointers.get(e.pointerId);
+  if (!p) return;
+  if (p.isJoystick) {
+    joystickMove.x = 0; joystickMove.z = 0;
+    joystickEl.classList.remove('show');
+  }
+  activePointers.delete(e.pointerId);
+}
+canvas.addEventListener('pointerup', endPointer);
+canvas.addEventListener('pointercancel', endPointer);
+
+canvas.addEventListener('wheel', (e) => {
+  if (controlsLocked) return;
+  e.preventDefault();
+  rig.targetDistance = Math.max(CONFIG.cameraMinDist, Math.min(CONFIG.cameraMaxDist, rig.targetDistance + e.deltaY * 0.01));
+}, { passive: false });
+
+const interactBtn = document.getElementById('interact-btn');
+if (isMobile) interactBtn.classList.add('show');
+interactBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (dialogState.open) return;
+  tryInteract();
+});
+
+/* =====================================================================
+   COLLISION, INTERACTION, PLAYER, CAMERA, WORLD ANIMATIONS
+   ===================================================================== */
+function resolveCollisions(x, z) {
+  let px = x, pz = z;
+  for (const c of colliders) {
+    const dx = px - c.x, dz = pz - c.z;
+    const dist = Math.sqrt(dx*dx + dz*dz);
+    const minDist = CONFIG.playerRadius + c.r;
+    if (dist < minDist && dist > 0.0001) {
+      const push = (minDist - dist) / dist;
+      px += dx * push; pz += dz * push;
+    }
+  }
+  const rr = Math.sqrt(px*px + pz*pz);
+  if (rr > CONFIG.worldLimit) { px = (px/rr) * CONFIG.worldLimit; pz = (pz/rr) * CONFIG.worldLimit; }
+  return { x: px, z: pz };
+}
+
+const promptEl = document.getElementById('prompt');
+const promptTextEl = promptEl.querySelector('.text');
+const notificationEl = document.getElementById('notification');
+let notificationTimer = null;
+
+function showNotification(text) {
+  notificationEl.textContent = text;
+  notificationEl.classList.add('show');
+  if (notificationTimer) clearTimeout(notificationTimer);
+  notificationTimer = setTimeout(() => notificationEl.classList.remove('show'), 2400);
+}
+
+let currentInteractable = null;
+function tryInteract() {
+  if (controlsLocked) return;
+  if (currentInteractable) currentInteractable.action();
+}
+function updateInteractables() {
+  if (controlsLocked) {
+    if (currentInteractable) {
+      currentInteractable = null;
+      promptEl.classList.remove('show');
+      if (isMobile) interactBtn.classList.remove('show');
+    }
+    return;
+  }
+  let closest = null, closestDist = Infinity;
+  for (const it of interactables) {
+    if (!it.obj) continue;
+    const dx = player.position.x - it.obj.position.x;
+    const dz = player.position.z - it.obj.position.z;
+    const d = Math.sqrt(dx*dx + dz*dz);
+    if (d < it.radius && d < closestDist) { closestDist = d; closest = it; }
+  }
+  if (closest !== currentInteractable) {
+    currentInteractable = closest;
+    if (closest) {
+      promptTextEl.textContent = closest.label ? closest.label() : 'Взаимодействовать';
+      promptEl.classList.add('show');
+      if (isMobile) interactBtn.classList.add('show');
+    } else {
+      promptEl.classList.remove('show');
+      if (isMobile) interactBtn.classList.remove('show');
+    }
+  }
+}
+
+const PLAYER_WALK_ANIM_SPEED = 11;
+let walking = false, walkPhase = 0, idleTime = 0, wasWalking = false;
+
+function updatePlayer(dt) {
+  let ix = 0, iz = 0;
+  if (!controlsLocked && gameStarted) {
+    if (keys.w || keys.up) iz -= 1;
+    if (keys.s || keys.down) iz += 1;
+    if (keys.a || keys.left) ix -= 1;
+    if (keys.d || keys.right) ix += 1;
+    ix += joystickMove.x; iz += joystickMove.z;
+  }
+  const inputLen = Math.sqrt(ix*ix + iz*iz);
+  walking = inputLen > 0.05;
+  if (walking) {
+    const invLen = 1 / Math.max(inputLen, 1);
+    const nx = ix * invLen, nz = iz * invLen;
+    const sy = Math.sin(rig.yaw), cy = Math.cos(rig.yaw);
+    const fx = -sy, fz = -cy;
+    const rx = cy, rz = -sy;
+    const wx = fx * (-nz) + rx * nx;
+    const wz = fz * (-nz) + rz * nx;
+    const wlen = Math.sqrt(wx*wx + wz*wz);
+    if (wlen > 0.001) {
+      const targetX = player.position.x + (wx/wlen) * CONFIG.playerSpeed * dt;
+      const targetZ = player.position.z + (wz/wlen) * CONFIG.playerSpeed * dt;
+      const resolved = resolveCollisions(targetX, targetZ);
+      player.position.x = resolved.x;
+      player.position.z = resolved.z;
+      const targetAngle = Math.atan2(wx, wz);
+      let diff = targetAngle - player.rotation.y;
+      while (diff > Math.PI) diff -= Math.PI*2;
+      while (diff < -Math.PI) diff += Math.PI*2;
+      player.rotation.y += diff * Math.min(1, 14 * dt);
+    }
+    walkPhase += dt * PLAYER_WALK_ANIM_SPEED;
+    // Footsteps
+    footstepTimer += dt;
+    if (footstepTimer > 0.35) {
+      footstepTimer = 0;
+      if (AudioEngine.ready()) AudioEngine.footstep();
+    }
+  } else {
+    idleTime += dt;
+    footstepTimer = 0;
+  }
+  player.position.y = getGroundY(player.position.x, player.position.z);
+  const ud = player.userData;
+  if (walking) {
+    const swing = Math.sin(walkPhase) * 0.55;
+    ud.leftArm.rotation.x = swing; ud.rightArm.rotation.x = -swing;
+    ud.leftLeg.rotation.x = -swing * 0.7; ud.rightLeg.rotation.x = swing * 0.7;
+    ud.head.position.y = 1.45 + Math.abs(Math.sin(walkPhase)) * 0.04;
+    ud.body.rotation.x = 0.03;
+    wasWalking = true;
+  } else {
+    const k = Math.min(1, dt * 9);
+    ud.leftArm.rotation.x += (0 - ud.leftArm.rotation.x) * k;
+    ud.rightArm.rotation.x += (0 - ud.rightArm.rotation.x) * k;
+    ud.leftLeg.rotation.x += (0 - ud.leftLeg.rotation.x) * k;
+    ud.rightLeg.rotation.x += (0 - ud.rightLeg.rotation.x) * k;
+    ud.head.position.y = 1.45 + Math.sin(idleTime * 2) * 0.02;
+    ud.body.rotation.x += (0 - ud.body.rotation.x) * k;
+    if (wasWalking) { walkPhase = 0; wasWalking = false; }
+  }
+}
+
+const raycaster = new THREE.Raycaster();
+const _targetPos = new THREE.Vector3();
+const _camDir = new THREE.Vector3();
+const _desired = new THREE.Vector3();
+const _final = new THREE.Vector3();
+
+function updateCamera(dt) {
+  rig.distance += (rig.targetDistance - rig.distance) * Math.min(1, dt * 8);
+  _targetPos.set(player.position.x, player.position.y + 1.3, player.position.z);
+  const cp = Math.cos(rig.pitch), sp = Math.sin(rig.pitch);
+  const sy = Math.sin(rig.yaw), cy = Math.cos(rig.yaw);
+  _camDir.set(cp*sy, sp, cp*cy);
+  raycaster.set(_targetPos, _camDir);
+  raycaster.far = rig.distance + 0.5;
+  const hits = raycaster.intersectObjects(cameraObstacles, true);
+  let desiredDist = rig.distance;
+  if (hits.length > 0) desiredDist = Math.max(1.5, hits[0].distance - 0.3);
+  rig.smoothDistance += (desiredDist - rig.smoothDistance) * Math.min(1, dt * 12);
+  _desired.copy(_targetPos).addScaledVector(_camDir, rig.smoothDistance);
+  const groundAtCam = getGroundY(_desired.x, _desired.z);
+  if (_desired.y < groundAtCam + 0.6) _desired.y = groundAtCam + 0.6;
+  _final.copy(_desired);
+  const k = 1 - Math.pow(0.0001, dt);
+  camera.position.lerp(_final, k);
+  camera.lookAt(_targetPos);
+}
+
+function updateWorldAnimations(dt, elapsed) {
+  const ud = crystal.userData;
+  const pulse = 1 + Math.sin(elapsed * 1.8) * 0.06;
+  ud.crystal.scale.set(pulse, pulse * 1.6, pulse);
+  ud.crystal.rotation.y = elapsed * 0.3;
+  ud.glow.scale.set(pulse * 1.15, pulse * 1.75, pulse * 1.15);
+  ud.light.intensity = (2.2 + Math.sin(elapsed * 1.8) * 0.7) * crystalBoost;
+  ud.runeRing.rotation.z = elapsed * 0.2;
+  ud.shards.forEach((shard, i) => {
+    const angle = elapsed * 0.7 + (i / ud.shards.length) * Math.PI * 2;
+    shard.position.x = Math.cos(angle) * 2.3;
+    shard.position.z = Math.sin(angle) * 2.3;
+    shard.position.y = 2.9 + Math.sin(elapsed * 1.2 + i * 1.7) * 0.4;
+    shard.rotation.x = elapsed * 1.2;
+    shard.rotation.y = elapsed * 1.6;
+  });
+  const fp = fireflies.geometry.attributes.position;
+  const fbase = fireflies.geometry.userData.basePositions;
+  const fphases = fireflies.geometry.userData.phases;
+  for (let i = 0; i < fp.count; i++) {
+    const ph = fphases[i];
+    fp.array[i*3]   = fbase[i*3]   + Math.sin(elapsed * 0.6 + ph) * 1.2;
+    fp.array[i*3+1] = fbase[i*3+1] + Math.sin(elapsed * 0.9 + ph * 1.3) * 0.5;
+    fp.array[i*3+2] = fbase[i*3+2] + Math.cos(elapsed * 0.5 + ph) * 1.2;
+  }
+  fp.needsUpdate = true;
+  cloudGroup.children.forEach(c => {
+    c.position.x += c.userData.speed * dt;
+    if (c.position.x > 130) c.position.x = -130;
+  });
+  if (pond.userData.water) {
+    pond.userData.water.position.y = 0.06 + Math.sin(elapsed * 1.5) * 0.02;
+    pond.userData.water.material.opacity = 0.82 + Math.sin(elapsed * 2.3) * 0.06;
+  }
+}
+
+/* =====================================================================
+   MAIN LOOP
+   ===================================================================== */
+const clock = new THREE.Clock();
+let elapsed = 0;
+let firstFrameDone = false;
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  elapsed += dt;
+  updatePlayer(dt);
+  updateCamera(dt);
+  updateInteractables();
+  updateCollectibles(dt, elapsed);
+  updateSpeech3dTask(dt, elapsed);
+  updateFlyingShards(dt);
+  updateBursts(dt);
+  updateDoors(dt);
+  updateMarkers(elapsed);
+  updateWorldAnimations(dt, elapsed);
+  renderer.render(scene, camera);
+  if (!firstFrameDone) {
+    firstFrameDone = true;
+    setTimeout(() => {
+      const loading = document.getElementById('loading');
+      if (loading) { loading.style.opacity = '0'; setTimeout(() => loading.remove(), 800); }
+      setTimeout(() => {
+        const hint = document.getElementById('hint');
+        if (hint) hint.classList.add('fade');
+      }, 10000);
+      loadSettings();
+      showMainMenu();
+    }, 300);
+  }
+}
+animate();
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
+});
+
+// Гарантируем инициализацию звука при первом касании/клике/клавише — где бы ни было
+document.addEventListener('pointerdown', () => { if (!AudioEngine.ready()) ensureAudio(); }, { once: false });
+document.addEventListener('keydown', () => { if (!AudioEngine.ready()) ensureAudio(); }, { once: false });
+</script>
+</body>
+</html>
